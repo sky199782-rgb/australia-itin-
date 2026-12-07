@@ -2,18 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Australia 2026 · Sydney · Yarra Valley · Melbourne</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Australia '26" />
+  <title>Australia 2026 · Ka Yue &amp; Rachel</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Inter & Playfair Display for editorial travel feel -->
+  <!-- Google Fonts: Inter & Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind Theme Configuration -->
+  <!-- Custom Australian Coastal & Wine-Country Palette -->
   <script>
     tailwind.config = {
       theme: {
@@ -23,30 +26,27 @@
             serif: ['Playfair Display', 'Georgia', 'serif'],
           },
           colors: {
-            navy: {
-              50: '#eef4f8',
-              100: '#d5e3ee',
-              700: '#183d5d',
-              800: '#12314d',
-              900: '#0f2942',
+            eucalyptus: {
+              50: '#eef5f2',
+              100: '#d5e6df',
+              200: '#aed0c3',
+              600: '#2c6352',
+              700: '#214d40',
+              800: '#193b31',
+              900: '#122b24',
             },
             sand: {
-              50: '#faf8f5',
-              100: '#f3efe6',
-              200: '#e6dfd0',
-              300: '#d4c8b0',
+              50: '#fbf9f5',
+              100: '#f4efe6',
+              200: '#e7decb',
+              300: '#d4c5a9',
             },
-            eucalyptus: {
-              50: '#eef6f3',
-              100: '#d3e9e1',
-              600: '#2e6f5e',
-              700: '#24584a',
-            },
-            burgundy: {
-              50: '#f9eff0',
-              100: '#f0d8db',
-              600: '#722f37',
-              700: '#5a232a',
+            terracotta: {
+              50: '#fdf3ef',
+              100: '#fae0d6',
+              500: '#c85a32',
+              600: '#b04823',
+              700: '#8e3819',
             }
           }
         }
@@ -55,1179 +55,1448 @@
   </script>
 
   <style>
-    /* Hide scrollbars on horizontal pill bars while keeping swipeability */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    /* Hide scrollbars on horizontal pill bars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     html {
       scroll-behavior: smooth;
       -webkit-tap-highlight-color: transparent;
     }
+    /* Safe area padding for iPhone Home Indicator */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
-<body class="bg-sand-50 text-slate-800 font-sans antialiased min-h-screen pb-20">
+<body class="bg-sand-50 text-slate-800 font-sans antialiased min-h-screen pb-24">
 
-  <!-- ==================== STICKY HEADER & NAVIGATION ==================== -->
-  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md">
-    <div class="max-w-4xl mx-auto px-4 pt-3.5 pb-2">
-      <!-- Top Row: Trip Title & Dates -->
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <p class="text-[11px] uppercase tracking-widest text-sand-300 font-semibold">
-            Ka Yue Suen &amp; Yuet Han Yu · Dec 4–13, 2026
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-eucalyptus-900 via-eucalyptus-800 to-slate-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-widest text-sand-300 font-semibold truncate">
+            Ka Yue Suen &amp; Rachel Yu · Dec 4–13, 2026
           </p>
-          <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight text-white leading-snug mt-0.5">
-            Australia 2026: Sydney · Yarra Valley · Melbourne
+          <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight text-white leading-snug truncate">
+            Australia 2026 Itinerary
           </h1>
         </div>
-        <!-- Quick Progress Pill -->
+        <!-- Live Checklist Progress Pill -->
         <button
-          id="headerChecklistBadge"
           onclick="switchTab('checklist')"
-          class="shrink-0 bg-navy-800 hover:bg-navy-700 border border-white/15 rounded-full px-3 py-1 text-xs font-medium text-sand-100 transition flex items-center gap-1.5"
-          title="View Pre-Trip Checklist"
+          class="shrink-0 bg-white/10 hover:bg-white/20 border border-white/15 rounded-full px-3 py-1.5 text-xs font-semibold text-sand-100 transition flex items-center gap-1.5 active:scale-95"
+          title="Open Checklist & Parking"
         >
-          <span class="w-2 h-2 rounded-full bg-eucalyptus-100 inline-block"></span>
-          <span id="headerProgressText">0/9 Ready</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          <span id="headerProgressText">5/10 Done</span>
         </button>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-1" aria-label="Main Tabs">
-        <button onclick="switchTab('itinerary')" id="tab-itinerary" class="nav-tab flex-1 min-w-[84px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-          <span>🗓️</span><span>Itinerary</span>
-        </button>
-        <button onclick="switchTab('bookings')" id="tab-bookings" class="nav-tab flex-1 min-w-[84px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-          <span>✈️</span><span>Bookings</span>
-        </button>
-        <button onclick="switchTab('dining')" id="tab-dining" class="nav-tab flex-1 min-w-[100px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-          <span>🍷</span><span>Wine &amp; Dining</span>
-        </button>
-        <button onclick="switchTab('checklist')" id="tab-checklist" class="nav-tab flex-1 min-w-[88px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-          <span>✅</span><span>Checklist</span>
-        </button>
-      </nav>
+      <!-- Compact Section Subtitle / Day Pills (Visible on Itinerary Tab) -->
+      <div id="headerDayBar" class="mt-2.5 -mx-1 px-1 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Populated dynamically by JS -->
+      </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
-  <main class="max-w-4xl mx-auto px-4 pt-5">
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-4">
 
     <!-- ==================== TAB 1: ITINERARY ==================== -->
     <section id="view-itinerary" class="tab-view space-y-4">
-      <!-- City Filter & Tip Bar -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sand-200 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span class="text-xs font-semibold text-slate-500 mr-1">Region:</span>
-            <button onclick="setCityFilter('All')" data-city="All" class="city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">All</button>
-            <button onclick="setCityFilter('Sydney')" data-city="Sydney" class="city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Sydney</button>
-            <button onclick="setCityFilter('Yarra Valley')" data-city="Yarra Valley" class="city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Yarra Valley</button>
-            <button onclick="setCityFilter('Melbourne')" data-city="Melbourne" class="city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Melbourne</button>
-          </div>
-          <span class="text-[11px] text-slate-400">Tap any status badge to update</span>
-        </div>
-
-        <!-- Day Selector Pills -->
-        <div id="dayPillsContainer" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-sand-100">
-          <!-- Populated dynamically by JS -->
-        </div>
-      </div>
-
-      <!-- Timeline List -->
-      <div id="itineraryList" class="space-y-5">
+      <!-- Selected Day Banner & Timeline -->
+      <div id="itineraryContent" class="space-y-4">
         <!-- Populated dynamically by JS -->
       </div>
     </section>
 
     <!-- ==================== TAB 2: BOOKINGS WALLET ==================== -->
-    <section id="view-bookings" class="tab-view hidden space-y-4">
-      <!-- Alert Banner for Missing Bookings -->
-      <div class="bg-burgundy-50 border border-burgundy-100 rounded-2xl p-4 flex items-start gap-3">
-        <span class="text-xl leading-none mt-0.5">⚠️</span>
-        <div class="text-sm">
-          <p class="font-bold text-burgundy-700">2 Items Need Attention</p>
-          <p class="text-burgundy-700/80 text-xs mt-0.5 leading-relaxed">
-            Verify or book your <strong>Dec 5–7 Sydney Hotel (2 nights)</strong> and <strong>Sun Dec 13 Return Flight (MEL → HKG)</strong>. Also remember to call Melbourne Lifestyle Apartments to reserve parking for Dec 10–11.
-          </p>
+    <section id="view-bookings" class="tab-view hidden space-y-5">
+      <div class="bg-eucalyptus-50 border border-eucalyptus-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif text-base font-bold text-eucalyptus-900">Confirmed Bookings Wallet</h2>
+          <p class="text-xs text-eucalyptus-700 mt-0.5">Tap any confirmation code to copy · Tap phone numbers to call</p>
         </div>
+        <span class="shrink-0 text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">14 Confirmed</span>
       </div>
 
-      <!-- Bookings Grid -->
-      <div id="bookingsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div id="bookingsContainer" class="space-y-6">
         <!-- Populated dynamically by JS -->
       </div>
     </section>
 
-    <!-- ==================== TAB 3: WINE & DINING ==================== -->
+    <!-- ==================== TAB 3: FOOD & WINE DIRECTORY ==================== -->
     <section id="view-dining" class="tab-view hidden space-y-4">
-      <!-- Region Filter Bar -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sand-200 flex flex-wrap items-center justify-between gap-2">
+      <!-- Filter Controls -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-sand-200 space-y-2.5">
+        <!-- City Filter -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button onclick="setDiningFilter('All')" data-dining="All" class="dining-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition">All Picks</button>
-          <button onclick="setDiningFilter('Yarra Valley')" data-dining="Yarra Valley" class="dining-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition">🍇 Yarra Valley</button>
-          <button onclick="setDiningFilter('Sydney')" data-dining="Sydney" class="dining-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition">🌊 Sydney</button>
-          <button onclick="setDiningFilter('Melbourne')" data-dining="Melbourne" class="dining-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition">☕ Melbourne</button>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">City:</span>
+          <button onclick="setFoodCity('All')" data-food-city="All" class="food-city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">All</button>
+          <button onclick="setFoodCity('Sydney')" data-food-city="Sydney" class="food-city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Sydney</button>
+          <button onclick="setFoodCity('Yarra Valley')" data-food-city="Yarra Valley" class="food-city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Yarra Valley</button>
+          <button onclick="setFoodCity('Melbourne')" data-food-city="Melbourne" class="food-city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Melbourne</button>
         </div>
-        <span class="text-[11px] text-slate-400">Drive times from Balgownie Estate</span>
+        <!-- Type / Status Filter -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-sand-100">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">Type:</span>
+          <button onclick="setFoodType('All')" data-food-type="All" class="food-type-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">All</button>
+          <button onclick="setFoodType('Confirmed')" data-food-type="Confirmed" class="food-type-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">✓ Confirmed</button>
+          <button onclick="setFoodType('Wine')" data-food-type="Wine" class="food-type-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">🍷 Wine</button>
+          <button onclick="setFoodType('Coffee')" data-food-type="Coffee" class="food-type-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">☕ Coffee</button>
+          <button onclick="setFoodType('Dining')" data-food-type="Dining" class="food-type-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0">🍽️ Dining</button>
+        </div>
       </div>
 
-      <!-- Wine & Dining Cards -->
-      <div id="diningList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Directory Grid -->
+      <div id="foodDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         <!-- Populated dynamically by JS -->
       </div>
     </section>
 
-    <!-- ==================== TAB 4: PRE-TRIP CHECKLIST ==================== -->
-    <section id="view-checklist" class="tab-view hidden space-y-4">
-      <!-- Progress Card -->
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-sand-200">
+    <!-- ==================== TAB 4: CHECKLIST & PARKING ==================== -->
+    <section id="view-checklist" class="tab-view hidden space-y-5">
+      <!-- Checklist Progress Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand-200">
         <div class="flex items-center justify-between mb-2">
           <div>
-            <h2 class="font-serif text-lg font-bold text-navy-900">Pre-Trip Action Tracker</h2>
-            <p class="text-xs text-slate-500">Progress saves automatically on this device</p>
+            <h2 class="font-serif text-base font-bold text-eucalyptus-900">Pre-Trip &amp; On-Trip Checklist</h2>
+            <p class="text-xs text-slate-500">Saved automatically in Safari on this device</p>
           </div>
-          <span id="checklistPercent" class="text-lg font-bold text-eucalyptus-600">0%</span>
+          <span id="checklistPercent" class="text-lg font-bold text-emerald-700">50%</span>
         </div>
         <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden">
-          <div id="checklistBar" class="h-full bg-eucalyptus-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <div id="checklistBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 50%"></div>
         </div>
       </div>
 
-      <!-- Add Custom Item Form -->
-      <form id="addChecklistForm" onsubmit="addCustomChecklistItem(event)" class="flex gap-2">
+      <!-- Add Custom Item -->
+      <form onsubmit="addCustomChecklist(event)" class="flex gap-2">
         <input
           type="text"
           id="newChecklistInput"
-          placeholder="Add a custom reminder (e.g., Pack running shoes, Buy eSIM)..."
-          class="flex-1 bg-white border border-sand-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eucalyptus-600/30 focus:border-eucalyptus-600"
+          placeholder="Add a reminder (e.g., Buy snacks for GOR drive)..."
+          class="flex-1 bg-white border border-sand-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eucalyptus-600/30 focus:border-eucalyptus-600"
           required
         />
-        <button
-          type="submit"
-          class="bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition shrink-0"
-        >
+        <button type="submit" class="bg-eucalyptus-800 hover:bg-eucalyptus-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition shrink-0 active:scale-95">
           + Add
         </button>
       </form>
 
       <!-- Checklist Items -->
-      <div id="checklistItems" class="bg-white rounded-2xl shadow-sm border border-sand-200 divide-y divide-sand-100 overflow-hidden">
+      <div id="checklistContainer" class="bg-white rounded-2xl shadow-sm border border-sand-200 divide-y divide-sand-100 overflow-hidden">
         <!-- Populated dynamically by JS -->
       </div>
 
+      <!-- Melbourne & Brunswick Parking & Driving Guide -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🚗</span>
+          <div>
+            <h2 class="font-serif text-base font-bold text-eucalyptus-900">Melbourne &amp; Brunswick Parking &amp; Driving Guide</h2>
+            <p class="text-xs text-slate-500">Tap any section to expand rules &amp; 24h backup car parks</p>
+          </div>
+        </div>
+
+        <div id="parkingAccordion" class="space-y-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
       <!-- Reset Button -->
-      <div class="text-center pt-2">
-        <button onclick="resetLocalData()" class="text-xs text-slate-400 hover:text-burgundy-600 underline transition">
-          Reset all statuses &amp; checklist to defaults
+      <div class="text-center pt-1 pb-4">
+        <button onclick="resetChecklist()" class="text-xs text-slate-400 hover:text-terracotta-600 underline transition">
+          Reset checklist to default state
         </button>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== FLOATING TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-    <div class="bg-navy-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-white/10">
-      <span id="toastIcon">✓</span>
-      <span id="toastMsg">Copied to clipboard</span>
+  <!-- ==================== STICKY BOTTOM TAB BAR ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-sand-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe" aria-label="Bottom Navigation">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5 pb-1">
+      <button onclick="switchTab('itinerary')" id="nav-itinerary" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <span class="text-lg leading-none">🗓️</span>
+        <span class="text-[11px] font-semibold mt-1">Itinerary</span>
+      </button>
+      <button onclick="switchTab('bookings')" id="nav-bookings" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <span class="text-lg leading-none">🎫</span>
+        <span class="text-[11px] font-semibold mt-1">Bookings</span>
+      </button>
+      <button onclick="switchTab('dining')" id="nav-dining" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <span class="text-lg leading-none">🍷</span>
+        <span class="text-[11px] font-semibold mt-1">Food &amp; Wine</span>
+      </button>
+      <button onclick="switchTab('checklist')" id="nav-checklist" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+        <span class="text-lg leading-none">✅</span>
+        <span class="text-[11px] font-semibold mt-1">Checklist</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== FLOATING TOAST ==================== -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="bg-eucalyptus-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg border border-white/15 flex items-center gap-2 whitespace-nowrap">
+      <span class="text-emerald-400">✓</span>
+      <span id="toastMsg">Copied!</span>
     </div>
   </div>
 
-  <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
+  <!-- ==================== EMBEDDED DATA & APP LOGIC ==================== -->
   <script>
     // =========================================================================
-    // 1. MASTER TRIP DATA
+    // 1. COMPLETE TRIP DATA (Dec 4 – Dec 13, 2026)
     // =========================================================================
 
-    const STATUS_CYCLE = ['Confirmed', 'Suggested', 'To Book', 'Done'];
-
-    const ITINERARY_DATA = [
+    const ITINERARY_DAYS = [
       {
-        day: 1,
-        date: 'Fri, Dec 4',
-        title: 'Hong Kong → Sydney',
-        city: 'Sydney',
-        subtitle: 'Overnight flight to Australia',
-        items: [
-          {
-            id: 'd1-1',
-            time: '21:25',
-            title: 'Cathay Pacific CX161 (HKG T1 → SYD T1)',
-            desc: 'Airbus A350-900 · Premium Economy, Seat 32F · Ref: 5MCWSR · 9h 10m overnight flight.',
-            status: 'Confirmed',
-            mapQuery: 'Hong Kong International Airport Terminal 1'
-          }
-        ]
-      },
-      {
-        day: 2,
-        date: 'Sat, Dec 5',
-        title: 'Sydney Harbour & The Rocks',
-        city: 'Sydney',
-        subtitle: 'Easy arrival day around Circular Quay',
-        items: [
-          {
-            id: 'd2-1',
-            time: '09:35',
-            title: 'Arrive Sydney Airport (SYD T1)',
-            desc: 'Clear customs, grab airport train or Uber to city (~25 mins).',
-            status: 'Confirmed',
-            mapQuery: 'Sydney Airport Terminal 1'
-          },
-          {
-            id: 'd2-2',
-            time: '11:00',
-            title: 'Drop Bags at Sydney Hotel (Dec 5–7)',
-            desc: 'Hotel TBD — verify booking or book near Circular Quay, The Rocks, or Surry Hills.',
-            status: 'To Book',
-            mapQuery: 'Circular Quay Sydney'
-          },
-          {
-            id: 'd2-3',
-            time: '12:30',
-            title: 'Circular Quay, Opera House & The Rocks Markets',
-            desc: 'Stroll the harbourfront and browse The Rocks Weekend Markets (Sat/Sun 10am–5pm).',
-            status: 'Suggested',
-            mapQuery: 'The Rocks Markets Sydney'
-          },
-          {
-            id: 'd2-4',
-            time: '17:30',
-            title: 'Sunset Drinks at Opera Bar',
-            desc: 'Iconic harbour views of the Sydney Harbour Bridge right under the Opera House.',
-            status: 'Suggested',
-            mapQuery: 'Opera Bar Sydney'
-          },
-          {
-            id: 'd2-5',
-            time: '19:30',
-            title: 'Dinner: Restaurant Hubert or Rockpool Bar & Grill',
-            desc: 'French bistro with live jazz (Hubert) or premier Australian steakhouse (Rockpool).',
-            status: 'To Book',
-            mapQuery: 'Restaurant Hubert Sydney'
-          }
-        ]
-      },
-      {
-        day: 3,
-        date: 'Sun, Dec 6',
-        title: 'Bondi Coast & Harbour Views',
-        city: 'Sydney',
-        subtitle: 'Coastal walk, ocean swim & sunset drinks',
-        items: [
-          {
-            id: 'd3-1',
-            time: '09:00',
-            title: 'Bondi to Coogee Coastal Walk (6 km)',
-            desc: 'Scenic cliffside trail passing Tamarama, Bronte, and Clovelly (~2 hrs at an easy pace).',
-            status: 'Suggested',
-            mapQuery: 'Bondi to Coogee Coastal Walk'
-          },
-          {
-            id: 'd3-2',
-            time: '12:00',
-            title: 'Swim & Lunch: Bondi Icebergs Club or Bills Bondi',
-            desc: 'Ocean pool swim followed by relaxed lunch overlooking Bondi Beach.',
-            status: 'Suggested',
-            mapQuery: 'Bondi Icebergs Club'
-          },
-          {
-            id: 'd3-3',
-            time: '15:00',
-            title: 'Manly Ferry OR Surry Hills Wine Bars',
-            desc: 'Take the scenic ferry from Circular Quay to Manly, or explore Surry Hills (e.g., Dear Sainte Éloise).',
-            status: 'Suggested',
-            mapQuery: 'Dear Sainte Eloise Potts Point'
-          },
-          {
-            id: 'd3-4',
-            time: '18:00',
-            title: 'Sunset Drinks at Barangaroo',
-            desc: 'Waterfront bars along Barangaroo Wharf (try Untied rooftop or Smoke at Barangaroo House).',
-            status: 'Suggested',
-            mapQuery: 'Barangaroo House Sydney'
-          }
-        ]
-      },
-      {
-        day: 4,
-        date: 'Mon, Dec 7',
-        title: 'Seafood, Brunch & Green Square',
-        city: 'Sydney',
-        subtitle: 'Positioning near airport for Tuesday morning flight',
+        id: 'dec-4',
+        shortDate: 'Dec 4',
+        dayLabel: 'Fri',
+        fullDate: 'Fri, Dec 4',
+        city: 'HKG → SYD',
+        title: 'Overnight Flight to Sydney',
+        subtitle: 'Cathay Pacific CX161 · Premium Economy',
         items: [
           {
             id: 'd4-1',
-            time: '10:00',
-            title: 'Sydney Fish Market OR Surry Hills Brunch',
-            desc: 'Fresh Sydney Rock oysters & sashimi at the Fish Market, or specialty coffee at Single O / Reuben Hills.',
-            status: 'Suggested',
-            mapQuery: 'Sydney Fish Market'
-          },
-          {
-            id: 'd4-2',
-            time: '15:00',
-            title: 'Check-in: One Global Resorts Green Square',
-            desc: '8 Tweed Place, Zetland · Agoda Ref: 1799657531 · 1 train stop from SYD Domestic.',
+            time: '21:25',
+            title: 'Depart Hong Kong (HKG T1) → Sydney (SYD T1)',
             status: 'Confirmed',
-            mapQuery: 'One Global Resorts Green Square'
-          },
-          {
-            id: 'd4-3',
-            time: '18:30',
-            title: 'Dinner: The Grounds of Alexandria or Newtown',
-            desc: 'Relaxed dinner close to Green Square, then an early night before the 09:15 flight.',
-            status: 'Suggested',
-            mapQuery: 'The Grounds of Alexandria'
+            ref: '5MCWSR',
+            duration: '9h 10m flight',
+            address: 'Hong Kong International Airport Terminal 1',
+            notes: 'Cathay Pacific CX161 (A350-900) · Premium Economy, Seat 32F · Paid 39,000 Asia Miles + HKD 2,029. Arrives Sat Dec 5 at 09:35 AM.'
           }
         ]
       },
       {
-        day: 5,
-        date: 'Tue, Dec 8',
-        title: 'Sydney → Melbourne → Yarra Valley',
-        city: 'Yarra Valley',
-        subtitle: 'Fly south, pick up SIXT car & enter wine country',
+        id: 'dec-5',
+        shortDate: 'Dec 5',
+        dayLabel: 'Sat',
+        fullDate: 'Sat, Dec 5',
+        city: 'Sydney',
+        title: 'Inner-East: Zetland → Paddington → Surry Hills',
+        subtitle: 'Arrival, gym, weekend markets & wine bars',
         items: [
           {
             id: 'd5-1',
-            time: '06:45',
-            title: 'Early Checkout → SYD Domestic Airport',
-            desc: 'Quick 1-stop train from Green Square or 10-min Uber to SYD Domestic.',
+            time: '09:35',
+            title: 'Arrive Sydney Airport (SYD T1) & Morning Gym',
             status: 'Confirmed',
-            mapQuery: 'Sydney Domestic Airport'
+            address: 'Zetland NSW 2017',
+            duration: '~20 min to Zetland',
+            notes: 'Clear customs, drop bags in Zetland, and shake off the flight with a morning gym session.'
           },
           {
             id: 'd5-2',
-            time: '09:15',
-            title: 'Jetstar JQ 509 (SYD → MEL)',
-            desc: 'Ref: YQLSVW · Arrives Melbourne Tullamarine (MEL) at 10:50 AM.',
-            status: 'Confirmed',
-            mapQuery: 'Melbourne Airport'
+            time: '09:30',
+            title: 'Post-Gym Brunch (Zetland / Paddington)',
+            status: 'Suggested',
+            address: 'Social Society, Zetland NSW',
+            notes: 'Options: Social Society (Zetland), Small Talk Espresso (Waterloo), Little Ginger (Waterloo), or Lil Garden Cafe right on Oxford St in Paddington.'
           },
           {
             id: 'd5-3',
-            time: '11:30',
-            title: 'SIXT Car Rental Pickup (MEL Airport)',
-            desc: 'Ref: 9742074780 · Midsize Sedan (Corolla Hybrid or similar). Bring physical license, passport & credit card.',
-            status: 'Confirmed',
-            mapQuery: 'SIXT Car Rental Melbourne Airport'
+            time: '10:30',
+            title: 'Paddington Markets',
+            status: 'Planned',
+            address: '395 Oxford St, Paddington NSW 2021',
+            duration: 'Saturdays 10am–4pm',
+            notes: 'Local designers, handmade jewellery, homewares, and market food stalls along Oxford Street.'
           },
           {
             id: 'd5-4',
-            time: '12:45',
-            title: 'Drive ~1 hr to Yarra Valley · Lunch Stop',
-            desc: 'Stop at Yering Station or Oakridge Wines for a first valley tasting and lunch.',
+            time: '12:30',
+            title: 'Surry Hills Stroll, Coffee & Afternoon Drinks',
             status: 'Suggested',
-            mapQuery: 'Yering Station Yarra Glen'
+            address: 'Crown St, Surry Hills NSW 2010',
+            duration: '~15 min walk from Paddington',
+            notes: 'Walk from Paddington into Surry Hills. Stop by Innit Cafe (closes 2pm), The Winery courtyard, or Bar Conte for a Negroni.'
           },
           {
             id: 'd5-5',
-            time: '14:30',
-            title: 'Check-in: Balgownie Estate Vineyard Resort & Spa',
-            desc: '1309 Melba Hwy, Yarra Glen · Agoda Ref: 1781784704 · Superior Suite + on-site cellar door tasting.',
-            status: 'Confirmed',
-            mapQuery: 'Balgownie Estate Yarra Valley'
-          },
-          {
-            id: 'd5-6',
             time: '19:00',
-            title: 'Included Dinner for 2 at 1309 at Balgownie',
-            desc: 'Included in your Agoda stay — email reservations@balgownie.com to lock in your table time.',
-            status: 'To Book',
-            mapQuery: '1309 at Balgownie Yarra Glen'
+            title: 'Surry Hills Wine Bar Dinner',
+            status: 'Suggested',
+            address: 'Bar Copains, Surry Hills NSW 2010',
+            notes: 'Top picks: Bar Copains (French-inspired Modern Australian + rare wines) or Lokal (open Sat 12:30pm–10pm; closed Sun/Mon).'
           }
         ]
       },
       {
-        day: 6,
-        date: 'Wed, Dec 9',
-        title: 'Yarra Valley Wine & Gin Circuit',
-        city: 'Yarra Valley',
-        subtitle: 'Cool-climate Pinot, Chardonnay, Sparkling & Gin',
+        id: 'dec-6',
+        shortDate: 'Dec 6',
+        dayLabel: 'Sun',
+        fullDate: 'Sun, Dec 6',
+        city: 'Sydney',
+        title: 'Harbour & Beach: The Rocks → Manly',
+        subtitle: 'Cobblestone markets, harbour ferry & coastal lookout',
         items: [
           {
             id: 'd6-1',
-            time: '08:30',
-            title: 'Included Breakfast at Balgownie Estate',
-            desc: 'Optional sunrise hot air ballooning, or a slow vineyard morning / spa session.',
-            status: 'Confirmed',
-            mapQuery: 'Balgownie Estate Yarra Valley'
+            time: '10:00',
+            title: 'The Rocks Market',
+            status: 'Planned',
+            address: 'George St, The Rocks NSW 2000',
+            duration: 'Sun 10am–5pm',
+            notes: 'Arrive near opening to beat crowds. Artisan crafts, street food, and Harbour Bridge views.'
           },
           {
             id: 'd6-2',
-            time: '10:30',
-            title: 'Yarra Yering Cellar Door',
-            desc: 'Iconic benchmark estate for Dry Red No. 1, Pinot Noir & Shiraz (5 mins from Balgownie). Tip: consider Uber/local driver today.',
-            status: 'To Book',
-            mapQuery: 'Yarra Yering Gruyere'
+            time: '12:15',
+            title: 'Manly Ferry from Circular Quay Wharf 3',
+            status: 'Planned',
+            address: 'Circular Quay Wharf 3, Sydney NSW 2000',
+            duration: '30 min ferry',
+            notes: '3-minute walk from The Rocks Market to Wharf 3. Tap on/off with contactless credit card or Apple Pay.'
           },
           {
             id: 'd6-3',
-            time: '12:00',
-            title: 'Domaine Chandon Australia',
-            desc: 'Sparkling wine flight with sweeping valley views (10 mins from Balgownie).',
-            status: 'Suggested',
-            mapQuery: 'Domaine Chandon Coldstream'
+            time: '13:00',
+            title: 'Manly Beach → Shelly Beach → Shelly Headland Lookout',
+            status: 'Planned',
+            address: 'Shelly Headland Upper Lookout, Manly NSW 2095',
+            duration: '~3.5 hrs relaxed',
+            notes: 'Walk down The Corso to Manly Beach, grab seaside lunch, then follow the flat coastal path to Shelly Beach and climb the 10-min track to Shelly Headland Upper Lookout.'
           },
           {
             id: 'd6-4',
-            time: '13:30',
-            title: 'Lunch & Tasting at Oakridge Wines',
-            desc: 'Hatted vineyard restaurant famous for single-vineyard Chardonnay & Pinot Noir.',
-            status: 'To Book',
-            mapQuery: 'Oakridge Wines Coldstream'
-          },
-          {
-            id: 'd6-5',
-            time: '15:30',
-            title: 'Four Pillars Gin Distillery (Healesville)',
-            desc: 'Craft gin tasting paddle & Bloody Shiraz Gin in Healesville (12 mins from Balgownie).',
-            status: 'To Book',
-            mapQuery: 'Four Pillars Gin Distillery Healesville'
-          },
-          {
-            id: 'd6-6',
-            time: '19:00',
-            title: 'Dinner: Healesville Hotel or Innocent Bystander',
-            desc: 'Wood-fired pizza & casual wine at Innocent Bystander, or elevated pub fare at Healesville Hotel.',
+            time: '17:00',
+            title: 'Golden-Hour Ferry Back & Harbour/CBD Dinner',
             status: 'Suggested',
-            mapQuery: 'Innocent Bystander Healesville'
+            address: 'Circular Quay, Sydney NSW 2000',
+            duration: '30 min ferry',
+            notes: 'Sunset views of the Opera House and Bridge on the return ferry, followed by an easy dinner around Circular Quay or Barangaroo.'
           }
         ]
       },
       {
-        day: 7,
-        date: 'Thu, Dec 10',
-        title: 'Yarra Valley → Melbourne CBD',
-        city: 'Melbourne',
-        subtitle: 'Use the rental car for scenic stops before Docklands',
+        id: 'dec-7',
+        shortDate: 'Dec 7',
+        dayLabel: 'Mon',
+        fullDate: 'Mon, Dec 7',
+        city: 'Sydney',
+        title: 'Taronga Zoo → Green Square → Ragazzi',
+        subtitle: 'Capybaras, harbour gardens & handmade pasta',
         items: [
           {
             id: 'd7-1',
             time: '09:30',
-            title: 'Breakfast & Checkout Balgownie Estate (by 10:00 AM)',
-            desc: 'Pack up and enjoy a final morning with the rental car.',
-            status: 'Confirmed',
-            mapQuery: 'Balgownie Estate Yarra Valley'
+            title: 'Ferry to Taronga Zoo Sydney',
+            status: 'Planned',
+            address: 'Bradleys Head Rd, Mosman NSW 2088',
+            duration: '12 min ferry · 3–4 hrs',
+            notes: 'General admission includes the capybara exhibit near the Forest Adventure Playground (Map Ref 9I) — best viewed around 10:40 AM when they are active.'
           },
           {
             id: 'd7-2',
-            time: '10:30',
-            title: 'Morning Car Stop: Healesville Sanctuary / TarraWarra / Dandenongs',
-            desc: 'Pick one: Australian wildlife at Healesville Sanctuary, art & wine at TarraWarra Estate, Yarra Valley Chocolaterie, or Puffing Billy scenic drive.',
+            time: '13:30',
+            title: 'Royal Botanic Garden & Opera Bar',
             status: 'Suggested',
-            mapQuery: 'Healesville Sanctuary'
+            address: 'Royal Botanic Garden Sydney NSW 2000',
+            notes: 'Easy shaded harbourside stroll out to Mrs Macquarie\'s Chair, followed by a drink beneath the sails at Opera Bar.'
           },
           {
             id: 'd7-3',
             time: '15:00',
-            title: 'Check-in: Melbourne Lifestyle Apartments (Docklands)',
-            desc: '893A Collins St · Agoda Ref: 1799651098 (Voucher 28781). Use pre-reserved parking bay!',
+            title: 'Check-in: One Global Resorts Green Square',
             status: 'Confirmed',
-            mapQuery: '893A Collins Street Docklands Melbourne'
+            ref: '1799657531',
+            address: '8 Tweed Place, Zetland NSW 2017',
+            duration: '1 train stop to SYD',
+            notes: 'Agoda Ref 1799657531 · 1BR Premier Suite · Phone: +61 2 8317 3088. Freshen up before heading back into the CBD.'
           },
           {
             id: 'd7-4',
-            time: '17:30',
-            title: 'Southbank, Yarra River & Fed Square Christmas Square',
-            desc: 'Evening stroll along the river to see Melbourne’s festive Christmas Square installations.',
+            time: '19:30',
+            title: 'Pre-Dinner Drink at The Baxter Inn',
             status: 'Suggested',
-            mapQuery: 'Federation Square Melbourne'
+            address: '152-156 Clarence St, Sydney NSW 2000',
+            duration: '5 min walk to Ragazzi',
+            notes: 'Dimly lit basement whisky & cocktail speakeasy with complimentary pretzels. Open Mon from 4 PM.'
           },
           {
             id: 'd7-5',
-            time: '19:30',
-            title: 'Dinner: Gimlet at Cavendish House or Chin Chin',
-            desc: 'Classic cocktail bar & wood-fired dining (Gimlet) or lively Southeast Asian (Chin Chin).',
-            status: 'To Book',
-            mapQuery: 'Gimlet at Cavendish House Melbourne'
+            time: '20:30',
+            title: 'Dinner at Ragazzi (Indoor, 2 guests)',
+            status: 'Confirmed',
+            ref: '28971',
+            address: 'SE 3, 2-12 Angel Pl, Sydney NSW 2000',
+            duration: '1h 45m seating',
+            notes: 'OpenTable Conf #28971 · +61 2 5950 6790 · Optional Chef\'s Menu A$88pp · 24h cancellation policy (A$50pp). Finish ~10:15 PM for early Tuesday flight.'
           }
         ]
       },
       {
-        day: 8,
-        date: 'Fri, Dec 11',
-        title: 'Car Return & Melbourne Laneways',
-        city: 'Melbourne',
-        subtitle: 'Free Tram Zone, coffee, croissants & rooftops',
+        id: 'dec-8',
+        shortDate: 'Dec 8',
+        dayLabel: 'Tue',
+        fullDate: 'Tue, Dec 8',
+        city: 'Yarra Valley',
+        title: 'SYD → MEL → ONA Coffee → Balgownie Estate',
+        subtitle: 'Upcoming travel day · Car pickup, Brunswick brunch & wine pairing',
+        highlight: true,
         items: [
           {
             id: 'd8-1',
-            time: '08:00',
-            title: 'Morning Waterfront Walk / Run in Docklands',
-            desc: 'Flat harbourside loop right outside your Collins St apartment.',
-            status: 'Suggested',
-            mapQuery: 'Victoria Harbour Promenade Docklands'
+            time: '06:45',
+            title: 'Early Checkout → SYD Domestic Airport',
+            status: 'Planned',
+            address: 'Sydney Domestic Airport, Mascot NSW 2020',
+            duration: '1 train stop / 10m Uber',
+            notes: 'Leave One Global Resorts Green Square early for Jetstar bag drop.'
           },
           {
             id: 'd8-2',
-            time: '10:30',
-            title: 'Return SIXT Rental Car (by 11:00 AM)',
-            desc: 'Shop 10, 99 Spencer St, Docklands (easy walk from apartment). Same-to-same fuel.',
+            time: '09:15',
+            title: 'Jetstar JQ 509 (SYD → MEL)',
             status: 'Confirmed',
-            mapQuery: '99 Spencer Street Docklands Melbourne'
+            ref: 'YQLSVW',
+            address: 'Melbourne Airport, Tullamarine VIC 3045',
+            duration: '1h 35m · Arrives 10:50',
+            notes: 'Ref YQLSVW · 2 passengers (Ka Yue Suen, Yuet Han Yu).'
           },
           {
             id: 'd8-3',
             time: '11:30',
-            title: 'Coffee & Laneways: Lune, Patricia, Hosier Lane & Arcades',
-            desc: 'Hop on the Free Tram Zone: Lune Croissanterie or Patricia Coffee Brewers, Hosier Lane street art, Degraves St, Royal/Block Arcades & Queen Victoria Market.',
-            status: 'Suggested',
-            mapQuery: 'Lune Croissanterie Melbourne CBD'
+            title: 'SIXT Car Rental Pickup (Melbourne Airport)',
+            status: 'Confirmed',
+            ref: '9742074780',
+            address: 'Melbourne Airport Car Rental Terminals',
+            duration: '4-day rental (to Dec 12)',
+            notes: 'Midsize Sedan (Corolla Hybrid or similar) · Comprehensive Protection (0 deductible), Unlimited km. BRING physical driver\'s license, passport & physical credit card. Confirm CityLink e-Tag.'
           },
           {
             id: 'd8-4',
-            time: '18:00',
-            title: 'Rooftop Drinks & Dinner',
-            desc: 'Sunset drinks at Naked for Satan (Fitzroy) or Siglo, followed by dinner at Supernormal or Grossi Florentino.',
-            status: 'To Book',
-            mapQuery: 'Supernormal Melbourne'
+            time: '12:00',
+            title: 'ONA Coffee | Cafe Brunswick (Brunch/Lunch)',
+            status: 'Planned',
+            address: '22 Ovens St, Brunswick VIC 3056',
+            duration: '~20 min / 17.7 km via M2',
+            notes: 'Open Mon–Fri 7:30am–3:30pm. Signature picks: Pistachio Cream Latte, Dirty Macadamia Latte, Raspberry Candy blend, Okonomiyaki Waffle, Pistachio Hotcakes. PARKING: Free street parking on Ovens St / Hope St / Ballarat St (watch 1P/2P & Permit signs; avoid Sydney Rd Clearway). Paid 24h backups: Secure Parking Brunswick Market (8 Florence St) or Dawson St. KEEP ALL LUGGAGE HIDDEN IN TRUNK!'
+          },
+          {
+            id: 'd8-5',
+            time: '14:00',
+            title: 'LATEST DEPARTURE → Drive to Yarra Glen',
+            status: 'Critical Deadline',
+            address: '1309 Melba Hwy, Yarra Glen VIC 3775',
+            duration: '~1 hr / 55.9 km via C726',
+            notes: 'Leave ONA Coffee by 2:00 PM sharp so you reach Balgownie by 3:00 PM to check in before your 3:30 PM tasting.'
+          },
+          {
+            id: 'd8-6',
+            time: '15:00',
+            title: 'Check-in: Balgownie Estate Vineyard Resort & Spa',
+            status: 'Confirmed',
+            ref: '1781784704',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Agoda Ref 1781784704 / Resort Conf #17064208 · Superior Suite · Free parking, WiFi, gym, breakfast & dinner for 2 included.'
+          },
+          {
+            id: 'd8-7',
+            time: '15:30',
+            title: 'Wine & Chocolate Pairing at Balgownie Estate',
+            status: 'Confirmed',
+            ref: '17064208',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            duration: 'A$35pp (A$70 total)',
+            notes: 'Confirmed on-site cellar door pairing for 2 guests.'
+          },
+          {
+            id: 'd8-8',
+            time: '19:30',
+            title: 'Included Dinner at Restaurant 1309',
+            status: 'Confirmed',
+            ref: '17064208',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Included 2-course dinner + glass of wine each at Balgownie Estate.'
           }
         ]
       },
       {
-        day: 9,
-        date: 'Sat, Dec 12',
-        title: 'The Tan Track, South Yarra & Coast',
-        city: 'Melbourne',
-        subtitle: 'Active morning, beachside afternoon & farewell dinner',
+        id: 'dec-9',
+        shortDate: 'Dec 9',
+        dayLabel: 'Wed',
+        fullDate: 'Wed, Dec 9',
+        city: 'Yarra Valley',
+        title: 'Yarra Valley Wine Day (No Driving)',
+        subtitle: 'Yarra Yering → CHANDON → Oakridge → Restaurant 1309',
         items: [
           {
             id: 'd9-1',
-            time: '08:00',
-            title: 'Morning Run / Walk around The Tan Track',
-            desc: 'Iconic 3.8 km loop circling the Royal Botanic Gardens.',
-            status: 'Suggested',
-            mapQuery: 'The Tan Track Melbourne'
+            time: '08:30',
+            title: 'Included Breakfast at Restaurant 1309',
+            status: 'Confirmed',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Slow morning at Balgownie before your local driver / taxi picks you up around 10:35–10:45 AM.'
           },
           {
             id: 'd9-2',
-            time: '10:00',
-            title: 'Brunch in South Yarra: Top Paddock or Higher Ground',
-            desc: 'Melbourne’s signature brunch scene after your morning loop.',
-            status: 'Suggested',
-            mapQuery: 'Top Paddock South Yarra'
+            time: '11:00',
+            title: 'Yarra Yering Vineyards — Portfolio Tasting',
+            status: 'Confirmed',
+            ref: 'RVWUL2B',
+            address: '4 Briarty Rd, Gruyere VIC 3770',
+            duration: '1 hr · Paid A$110',
+            notes: 'Order Ref RVWUL2B · 2 × Portfolio Tasting (A$55pp paid) · +61 3 5964 9267. Arrive on time.'
           },
           {
             id: 'd9-3',
-            time: '14:00',
-            title: 'St Kilda Beach & Pier OR Brighton Bathing Boxes',
-            desc: 'Tram to St Kilda for the pier and Acland St cake shops, or train to Brighton for the colourful beach boxes.',
-            status: 'Suggested',
-            mapQuery: 'St Kilda Pier Melbourne'
+            time: '12:45',
+            title: 'CHANDON Australia — Restaurant Indoor Lunch',
+            status: 'Confirmed',
+            ref: '6JNY7V3XF4Z4',
+            address: '727 Maroondah Hwy, Coldstream VIC 3770',
+            duration: '2-hr seating',
+            notes: 'Ref 6JNY7V3XF4Z4 · 2 guests · +61 3 9738 9200. Sparkling flights & panoramic valley views.'
           },
           {
             id: 'd9-4',
+            time: '15:30',
+            title: 'Oakridge Wines — Top Rated Flight',
+            status: 'Confirmed',
+            ref: '65337362',
+            address: '864 Maroondah Hwy, Coldstream VIC 3770',
+            duration: '1 hr · Paid A$80',
+            notes: 'Ref 65337362 · 2 × Top Rated Flight at Cellar Door (A$40pp paid) · +61 3 9738 9900. Just 2 mins from CHANDON.'
+          },
+          {
+            id: 'd9-5',
+            time: '16:45',
+            title: 'Return to Balgownie Estate (or Quick Gin Stop)',
+            status: 'Suggested',
+            address: 'Four Pillars Gin Distillery, Healesville VIC 3777',
+            notes: 'Head back to Balgownie to unwind, or swing by Four Pillars Gin Distillery in Healesville (closes 5:30 PM) if you have energy.'
+          },
+          {
+            id: 'd9-6',
             time: '19:30',
-            title: 'Farewell Dinner: Rockpool Bar & Grill or Entrecôte',
-            desc: 'Celebrate the final night in Melbourne with a memorable steak or French dinner.',
-            status: 'To Book',
-            mapQuery: 'Rockpool Bar and Grill Melbourne'
+            title: 'Included Dinner at Restaurant 1309',
+            status: 'Confirmed',
+            ref: '17064208',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Second night of included 2-course dinner + glass of wine each.'
           }
         ]
       },
       {
-        day: 10,
-        date: 'Sun, Dec 13',
-        title: 'Final Coffee & Departure',
+        id: 'dec-10',
+        shortDate: 'Dec 10',
+        dayLabel: 'Thu',
+        fullDate: 'Thu, Dec 10',
         city: 'Melbourne',
-        subtitle: 'Checkout, last bites & fly home to HKG',
+        title: 'Yarra Valley → Melbourne Docklands',
+        subtitle: 'Leisurely checkout, optional wildlife/chocolate stop & CBD evening',
         items: [
           {
             id: 'd10-1',
-            time: '09:30',
-            title: 'Checkout Melbourne Lifestyle Apartments (by 10:00 AM)',
-            desc: 'Store luggage if you have an evening flight.',
+            time: '08:30',
+            title: 'Breakfast & Checkout Balgownie Estate (by 10:00 AM)',
             status: 'Confirmed',
-            mapQuery: '893A Collins Street Docklands Melbourne'
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Checkout deadline is 10:00 AM.'
           },
           {
             id: 'd10-2',
             time: '10:30',
-            title: 'Final Brunch at Hardware Société & CBD Shopping',
-            desc: 'Last Melbourne flat white & baked eggs, then Emporium / Melbourne Central for souvenirs.',
+            title: 'Optional Stop: Healesville Sanctuary OR Chocolaterie',
             status: 'Suggested',
-            mapQuery: 'Hardware Societe Melbourne'
+            address: 'Healesville Sanctuary, Badger Creek Rd, Healesville VIC',
+            duration: '~20 min from Balgownie',
+            notes: 'Use the car for native Australian wildlife (koalas, platypus, wombats) at Healesville Sanctuary, or gelato & chocolates at Yarra Valley Chocolaterie.'
           },
           {
             id: 'd10-3',
-            time: 'TBD',
-            title: 'SkyBus / Uber to MEL Airport → Return Flight (MEL → HKG)',
-            desc: 'SkyBus departs from Southern Cross Station (5 mins from Docklands). Verify/book return flight.',
-            status: 'To Book',
-            mapQuery: 'Southern Cross Station SkyBus Melbourne'
+            time: '15:00',
+            title: 'Check-in: Melbourne Lifestyle Apartments (Docklands)',
+            status: 'Confirmed',
+            ref: '1799651098',
+            address: '893A Collins Street, Docklands VIC 3008',
+            duration: 'Reception closes 6 PM',
+            notes: 'Agoda Ref 1799651098 (Voucher 28781) · +61 3 7038 2828. Short-term check-in bay is in Adela Lane (between 883–889 Collins St). Confirm secure parking for BOTH Dec 10 & Dec 11.'
+          },
+          {
+            id: 'd10-4',
+            time: '18:00',
+            title: 'Free Tram Zone → Southbank Stroll & Dinner',
+            status: 'Suggested',
+            address: 'Southbank Promenade, Melbourne VIC 3006',
+            notes: 'Leave the car parked and hop on the Free Tram into the CBD. Dinner ideas: Chin Chin or Gimlet at Cavendish House.'
+          }
+        ]
+      },
+      {
+        id: 'dec-11',
+        shortDate: 'Dec 11',
+        dayLabel: 'Fri',
+        fullDate: 'Fri, Dec 11',
+        city: 'Great Ocean Rd',
+        title: 'Great Ocean Road & Twelve Apostles → Vue de monde',
+        subtitle: 'Epic coastal road trip + Level 55 fine-dining centerpiece',
+        items: [
+          {
+            id: 'd11-1',
+            time: '07:00',
+            title: 'DEPART DOCKLANDS SHARP (Latest 7:30 AM)',
+            status: 'Critical Deadline',
+            address: '893A Collins Street, Docklands VIC 3008',
+            duration: '~6h 15m total driving',
+            notes: 'Do NOT leave past 7:30 AM so you stay comfortably on pace for your 7:30 PM Vue de monde reservation.'
+          },
+          {
+            id: 'd11-2',
+            time: '08:45',
+            title: 'Photo Stop 1: Memorial Arch at Eastern View',
+            status: 'Planned',
+            address: 'Memorial Arch at Eastern View, Great Ocean Rd VIC',
+            duration: '5–10 min stop',
+            notes: 'Iconic timber gateway marking the start of the Great Ocean Road. Stopping before 9 AM beats the tour buses.'
+          },
+          {
+            id: 'd11-3',
+            time: '09:05',
+            title: 'Photo Stop 2: Split Point Lookout (Aireys Inlet)',
+            status: 'Planned',
+            address: 'Split Point Lookout, Aireys Inlet VIC 3231',
+            duration: '10–15 min stop',
+            notes: 'Short flat path to cliffside views of the red-capped lighthouse and Eagle Rock.'
+          },
+          {
+            id: 'd11-4',
+            time: '09:45',
+            title: 'Photo Stop 3: Teddy\'s Lookout (Lorne)',
+            status: 'Planned',
+            address: 'Teddy\'s Lookout, George St, Lorne VIC 3232',
+            duration: '10–15 min stop',
+            notes: '5-minute uphill detour from Lorne for the elevated shot of the Great Ocean Road winding along the coast.'
+          },
+          {
+            id: 'd11-5',
+            time: '10:30',
+            title: 'Optional Stop 4: Kennett River Nature Walk',
+            status: 'Suggested',
+            address: 'Kennett River Nature Walk, VIC 3234',
+            duration: '15 min stop',
+            notes: 'Quick roadside look up into the eucalyptus trees for wild koalas and king parrots.'
+          },
+          {
+            id: 'd11-6',
+            time: '11:15',
+            title: 'Quick Lunch, Coffee & Fuel in Apollo Bay',
+            status: 'Planned',
+            address: 'Apollo Bay VIC 3233',
+            duration: '30–35 min stop',
+            notes: 'Grab a quick casual bite, coffee, and top up fuel before cutting inland through the Otway rainforest.'
+          },
+          {
+            id: 'd11-7',
+            time: '13:00',
+            title: 'Photo Stop 5: Gibson Steps',
+            status: 'Planned',
+            address: 'Gibson Steps, Great Ocean Rd, Princetown VIC',
+            duration: '15–20 min stop',
+            notes: 'Walk down the cliffside stairs onto the sand beneath towering 70m limestone cliffs (tide permitting).'
+          },
+          {
+            id: 'd11-8',
+            time: '13:30',
+            title: 'Main Stop 6: Twelve Apostles',
+            status: 'Planned',
+            address: 'Twelve Apostles, Great Ocean Rd, Princetown VIC',
+            duration: '30–35 min stop',
+            notes: 'Allow ~10 min walk each way from the visitor centre to the panoramic boardwalk platforms.'
+          },
+          {
+            id: 'd11-9',
+            time: '14:10',
+            title: 'Photo Stop 7: Loch Ard Gorge',
+            status: 'Planned',
+            address: 'Loch Ard Gorge, Great Ocean Rd, Port Campbell VIC',
+            duration: '20–25 min stop',
+            notes: '3 minutes past the Twelve Apostles — turquoise cove framed by steep sandstone cliffs.'
+          },
+          {
+            id: 'd11-10',
+            time: '14:30',
+            title: 'HARD TURNAROUND DEADLINE (Latest 2:45 PM)',
+            status: 'Critical Deadline',
+            address: '893A Collins Street, Docklands VIC 3008',
+            duration: '~2h 40m / 225 km via M1',
+            notes: 'Take the fast inland Princes Hwy (M1) back to Docklands. Arrives ~5:30–6:00 PM (factoring Friday traffic) to shower and dress up.'
+          },
+          {
+            id: 'd11-11',
+            time: '19:30',
+            title: 'Dinner at Vue de monde (Level 55, Rialto)',
+            status: 'Confirmed',
+            ref: '56672',
+            address: '525 Collins St, Level 55, Rialto, Melbourne VIC 3000',
+            duration: 'Chef\'s Tasting Menu',
+            notes: 'OpenTable Conf #56672 (Re-confirmed) · +61 3 9691 3888 · A$380pp (A$760 total due at restaurant; 72h cancel policy). Optional pre-dinner drink at Lui Bar.'
+          }
+        ]
+      },
+      {
+        id: 'dec-12',
+        shortDate: 'Dec 12',
+        dayLabel: 'Sat',
+        fullDate: 'Sat, Dec 12',
+        city: 'Melbourne',
+        title: 'Return SIXT Car → Chill Melbourne Day',
+        subtitle: 'Free Tram Zone, laneway coffee, The Tan & farewell dinner',
+        items: [
+          {
+            id: 'd12-1',
+            time: '10:30',
+            title: 'Refuel & Return SIXT Car (by 11:00 AM)',
+            status: 'Confirmed',
+            ref: '9742074780',
+            address: 'Shop 10, 99 Spencer St, Docklands VIC 3008',
+            duration: 'Same-to-same fuel',
+            notes: 'SIXT Ref 9742074780 · Walking distance from your Collins St apartment.'
+          },
+          {
+            id: 'd12-2',
+            time: '11:30',
+            title: 'CBD Coffee, Croissants & Laneways',
+            status: 'Suggested',
+            address: 'Lune Croissanterie, Melbourne CBD VIC 3000',
+            notes: 'Use the Free Tram Zone: Lune Croissanterie, Patricia Coffee Brewers, Hosier Lane street art, and Queen Victoria Market.'
+          },
+          {
+            id: 'd12-3',
+            time: '14:30',
+            title: 'The Tan Track, St Kilda / Brighton OR Fitzroy Rooftops',
+            status: 'Suggested',
+            address: 'The Tan Track, Royal Botanic Gardens Melbourne',
+            notes: 'Walk/run the 3.8 km Tan Track loop, tram to St Kilda Beach / Brighton Bathing Boxes, or sunset drinks at Naked for Satan / Siglo.'
+          },
+          {
+            id: 'd12-4',
+            time: '19:30',
+            title: 'Farewell Melbourne Dinner',
+            status: 'Suggested',
+            address: 'Supernormal, 180 Flinders Ln, Melbourne VIC 3000',
+            notes: 'Top picks: Rockpool Bar & Grill, Supernormal, or Entrecôte.'
+          }
+        ]
+      },
+      {
+        id: 'dec-13',
+        shortDate: 'Dec 13',
+        dayLabel: 'Sun',
+        fullDate: 'Sun, Dec 13',
+        city: 'MEL → HKG',
+        title: 'Final Coffee & Fly Home to Hong Kong',
+        subtitle: 'Hong Kong Airlines HX036 · Departs 13:00',
+        items: [
+          {
+            id: 'd13-1',
+            time: '09:30',
+            title: 'Checkout Melbourne Lifestyle Apartments (by 10:00 AM)',
+            status: 'Confirmed',
+            address: '893A Collins Street, Docklands VIC 3008',
+            notes: 'Grab a quick final Melbourne flat white near Collins St.'
+          },
+          {
+            id: 'd13-2',
+            time: '10:30',
+            title: 'SkyBus or Uber to Melbourne Airport (T2)',
+            status: 'Planned',
+            address: 'Southern Cross Station SkyBus, Melbourne VIC 3000',
+            duration: '~25–30 min to MEL T2',
+            notes: 'SkyBus departs from Southern Cross Station right next to Docklands.'
+          },
+          {
+            id: 'd13-3',
+            time: '13:00',
+            title: 'Hong Kong Airlines HX036 (MEL T2 → HKG T1)',
+            status: 'Confirmed',
+            ref: 'NYDPD1',
+            address: 'Melbourne Airport Terminal 2, Tullamarine VIC',
+            duration: '9h 40m · Arrives 19:40',
+            notes: 'PNR: NYDPD1 · Order: DAHA261202012644VX92FZ · A330-300 · Economy Value, Seats 42K & 42H, 23kg checked bag each · Paid HKD 10,456.'
           }
         ]
       }
     ];
 
-    const BOOKINGS_DATA = [
+    const BOOKINGS_GROUPS = [
       {
-        type: 'Flight',
+        groupTitle: 'Flights',
         icon: '✈️',
-        status: 'Confirmed',
-        title: 'Cathay Pacific CX161 (HKG → SYD)',
-        dates: 'Fri Dec 4, 21:25 → Sat Dec 5, 09:35 (+1)',
-        refLabel: 'Booking Ref',
-        ref: '5MCWSR',
-        details: [
-          'Airbus A350-900 · 9h 10m · HKG T1 → SYD T1',
-          'Premium Economy · Seat 32F',
-          'Baggage: 1x 7kg carry-on, 2x 23kg check-in',
-          'Paid: 39,000 Asia Miles + HKD 2,029'
-        ],
-        mapQuery: 'Hong Kong International Airport Terminal 1'
+        items: [
+          {
+            provider: 'Cathay Pacific CX161',
+            subtitle: 'HKG T1 → SYD T1 · A350-900',
+            dates: 'Fri Dec 4, 21:25 → Sat Dec 5, 09:35 (+1)',
+            refLabel: 'Ref',
+            ref: '5MCWSR',
+            cost: '39,000 Asia Miles + HKD 2,029',
+            address: 'Hong Kong International Airport Terminal 1',
+            notes: 'Premium Economy · Seat 32F · 9h 10m overnight flight.'
+          },
+          {
+            provider: 'Jetstar JQ 509',
+            subtitle: 'SYD Domestic → MEL',
+            dates: 'Tue Dec 8 · 09:15 → 10:50',
+            refLabel: 'Ref',
+            ref: 'YQLSVW',
+            cost: 'Confirmed (2 pax)',
+            address: 'Sydney Domestic Airport',
+            notes: 'Passengers: Ka Yue Suen, Yuet Han Yu.'
+          },
+          {
+            provider: 'Hong Kong Airlines HX036',
+            subtitle: 'MEL T2 → HKG T1 · A330-300',
+            dates: 'Sun Dec 13 · 13:00 → 19:40 (9h 40m)',
+            refLabel: 'PNR',
+            ref: 'NYDPD1',
+            extraRef: 'Order: DAHA261202012644VX92FZ',
+            cost: 'HKD 10,456',
+            address: 'Melbourne Airport Terminal 2',
+            notes: 'Economy Value · Seats 42K & 42H · 23kg checked bag each.'
+          }
+        ]
       },
       {
-        type: 'Hotel',
+        groupTitle: 'Stays',
         icon: '🏨',
-        status: 'Missing',
-        title: 'Sydney Hotel (2 Nights)',
-        dates: 'Sat Dec 5 – Mon Dec 7, 2026',
-        refLabel: null,
-        ref: null,
-        details: [
-          'No booking confirmation found in Gmail.',
-          'Verify if booked under another email address.',
-          'Suggested areas: Circular Quay, The Rocks, or Surry Hills.'
-        ],
-        mapQuery: 'Circular Quay Sydney Hotels'
+        items: [
+          {
+            provider: 'One Global Resorts Green Square',
+            subtitle: '1BR Premier Suite · Sydney',
+            dates: 'Mon Dec 7 (3 PM) – Tue Dec 8 (~6:45 AM)',
+            refLabel: 'Agoda',
+            ref: '1799657531',
+            phone: '+61 2 8317 3088',
+            cost: 'HKD 2,717.57',
+            address: '8 Tweed Place, Zetland NSW 2017',
+            notes: '1 train stop from SYD Domestic Airport — ideal for early Tue flight.'
+          },
+          {
+            provider: 'Balgownie Estate Vineyard Resort & Spa',
+            subtitle: 'Superior Suite · Yarra Valley',
+            dates: 'Tue Dec 8 (2 PM) – Thu Dec 10 (10 AM)',
+            refLabel: 'Agoda',
+            ref: '1781784704',
+            extraRef: 'Resort Conf: 17064208',
+            phone: '+61 3 9730 0700',
+            cost: 'HKD 6,089.34',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Free WiFi, parking, gym, breakfast & 2-course dinner + wine for 2 included. Email: reservations@balgownie.com'
+          },
+          {
+            provider: 'Melbourne Lifestyle Apartments',
+            subtitle: 'Signature 1BR Collection · Docklands',
+            dates: 'Thu Dec 10 (3 PM) – Sun Dec 13 (10 AM)',
+            refLabel: 'Agoda',
+            ref: '1799651098',
+            extraRef: 'Voucher: 28781',
+            phone: '+61 3 7038 2828',
+            cost: 'HKD 4,967.21',
+            address: '893A Collins Street, Docklands VIC 3008',
+            notes: 'Welcome wine, espresso machine, gym. Reception Mon–Fri 8am–6pm, Sat–Sun 8am–5pm. Short-term check-in bay in Adela Lane (883–889 Collins St). Confirm parking for BOTH Dec 10 & Dec 11!'
+          }
+        ]
       },
       {
-        type: 'Hotel',
-        icon: '🏨',
-        status: 'Confirmed',
-        title: 'One Global Resorts Green Square',
-        dates: 'Mon Dec 7 (15:00+) – Tue Dec 8 (Early Checkout)',
-        refLabel: 'Agoda Ref',
-        ref: '1799657531',
-        phone: '+61 2 8317 3088',
-        details: [
-          '8 Tweed Place, Zetland, Sydney, NSW 2017',
-          'One Bedroom Premier Suite · Express check-in, WiFi, Gym',
-          'Paid: HKD 2,717.57',
-          'Tip: 1 train stop from SYD Domestic Airport'
-        ],
-        mapQuery: 'One Global Resorts Green Square, 8 Tweed Place Zetland'
-      },
-      {
-        type: 'Flight',
-        icon: '🛫',
-        status: 'Confirmed',
-        title: 'Jetstar JQ 509 (SYD → MEL)',
-        dates: 'Tue Dec 8 · 09:15 AM → 10:50 AM',
-        refLabel: 'Booking Ref',
-        ref: 'YQLSVW',
-        details: [
-          'Sydney Domestic (SYD) → Melbourne (MEL)',
-          'Passengers: Ka Yue Suen, Yuet Han Yu'
-        ],
-        mapQuery: 'Sydney Domestic Airport'
-      },
-      {
-        type: 'Car Rental',
+        groupTitle: 'Car Rental',
         icon: '🚗',
-        status: 'Confirmed',
-        title: 'SIXT Car Rental (MEL Airport → Docklands)',
-        dates: 'Pickup Tue Dec 8, 11:30 AM · Return Fri Dec 11, 11:00 AM',
-        refLabel: 'SIXT Ref',
-        ref: '9742074780',
-        details: [
-          'Midsize Sedan (Toyota Corolla Hatch Hybrid or similar, Auto)',
-          'Return: Shop 10, 99 Spencer St, Docklands, VIC 3008',
-          '100% Comprehensive Protection (no deductible), Unlimited km, same-to-same fuel',
-          'Paid: AUD 578.78 · Bring physical license, passport & physical credit card'
-        ],
-        mapQuery: 'SIXT Car Rental 99 Spencer St Docklands'
+        items: [
+          {
+            provider: 'SIXT Car Rental (Extended 4 Days)',
+            subtitle: 'Midsize Sedan (Corolla Hatch Hybrid or similar, Auto)',
+            dates: 'Pickup Tue Dec 8, 11:30 AM (MEL) → Return Sat Dec 12, 11:00 AM (Docklands)',
+            refLabel: 'Ref',
+            ref: '9742074780',
+            cost: 'A$712.16 Paid',
+            address: 'Shop 10, 99 Spencer St, Docklands VIC 3008',
+            notes: 'Comprehensive Protection (0 deductible), Unlimited km, same-to-same fuel. Bring physical driver\'s license, passport & physical credit card.'
+          }
+        ]
       },
       {
-        type: 'Resort',
-        icon: '🍇',
-        status: 'Confirmed',
-        title: 'Balgownie Estate Vineyard Resort & Spa',
-        dates: 'Tue Dec 8 (14:00+) – Thu Dec 10 (by 10:00 AM)',
-        refLabel: 'Agoda Ref',
-        ref: '1781784704',
-        phone: '+61 3 9730 0700',
-        email: 'reservations@balgownie.com',
-        details: [
-          '1309 Melba Highway, Yarra Glen, VIC 3775',
-          'Superior Suite · Breakfast for 2, Dinner for 2 (1309 at Balgownie), Free parking, Gym',
-          'Paid: HKD 6,089.34 (AUD 1,169.06)',
-          'Action: Email/call ahead to reserve included dinner time'
-        ],
-        mapQuery: 'Balgownie Estate Vineyard Resort & Spa Yarra Glen'
-      },
-      {
-        type: 'Apartment',
-        icon: '🏙️',
-        status: 'Confirmed',
-        title: 'Melbourne Lifestyle Apartments · Collins St',
-        dates: 'Thu Dec 10 (15:00+) – Sun Dec 13 (by 10:00 AM)',
-        refLabel: 'Agoda Ref',
-        ref: '1799651098',
-        extraRef: 'Voucher: 28781',
-        phone: '+61 3 7038 2828',
-        portalUrl: 'https://rms.t2m.onl/kkKNoO8',
-        details: [
-          '893A Collins Street, Docklands, Melbourne, VIC 3008',
-          'Signature 1BR Collection (1 Queen) · Welcome wine, espresso machine, indoor gym',
-          'Reception: Mon–Fri 8am–6pm, Sat–Sun 8am–5pm · Paid: HKD 4,967.21',
-          'CRITICAL: Call +61 3 7038 2828 in advance to reserve parking for Dec 10–11!'
-        ],
-        mapQuery: '893A Collins Street Docklands Melbourne'
-      },
-      {
-        type: 'Flight',
-        icon: '✈️',
-        status: 'Missing',
-        title: 'Return Flight (MEL → HKG)',
-        dates: 'Sun Dec 13, 2026',
-        refLabel: null,
-        ref: null,
-        details: [
-          'No return flight confirmation found in Gmail.',
-          'Verify if booked separately or book MEL → HKG.'
-        ],
-        mapQuery: 'Melbourne Airport Terminal 2'
+        groupTitle: 'Dining & Wineries',
+        icon: '🍷',
+        items: [
+          {
+            provider: 'Ragazzi (Sydney)',
+            subtitle: 'Indoor, 2 guests (1h 45m seating)',
+            dates: 'Mon Dec 7 · 8:30 PM',
+            refLabel: 'OpenTable',
+            ref: '28971',
+            phone: '+61 2 5950 6790',
+            cost: 'Optional Chef\'s Menu A$88pp',
+            address: 'SE 3, 2-12 Angel Pl, Sydney NSW 2000',
+            notes: '24h cancellation policy (A$50pp fee).'
+          },
+          {
+            provider: 'Balgownie Wine & Chocolate Pairing',
+            subtitle: 'On-site Cellar Door · 2 guests',
+            dates: 'Tue Dec 8 · 3:30 PM',
+            refLabel: 'Conf',
+            ref: '17064208',
+            phone: '+61 3 9730 0700',
+            cost: 'A$35pp (A$70 total)',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Right after check-in at Balgownie Estate.'
+          },
+          {
+            provider: 'Restaurant 1309 at Balgownie Estate',
+            subtitle: 'Included 2-Course Dinner + Glass of Wine (2 guests)',
+            dates: 'Tue Dec 8 at 7:30 PM & Wed Dec 9 at 7:30 PM',
+            refLabel: 'Conf',
+            ref: '17064208',
+            phone: '+61 3 9730 0700',
+            cost: 'Included in Resort Stay',
+            address: '1309 Melba Highway, Yarra Glen VIC 3775',
+            notes: 'Confirmed for both nights of your Yarra Valley stay.'
+          },
+          {
+            provider: 'Yarra Yering Vineyards',
+            subtitle: '2 × Portfolio Tasting (1 hr)',
+            dates: 'Wed Dec 9 · 11:00 AM',
+            refLabel: 'Order',
+            ref: 'RVWUL2B',
+            phone: '+61 3 5964 9267',
+            cost: 'A$110.00 Paid (A$55pp)',
+            address: '4 Briarty Rd, Gruyere VIC 3770',
+            notes: 'Benchmark Yarra Valley reds; arrive promptly for seated tasting.'
+          },
+          {
+            provider: 'CHANDON Australia',
+            subtitle: 'Restaurant Indoor Lunch · 2 guests (2-hr seating)',
+            dates: 'Wed Dec 9 · 12:45 PM',
+            refLabel: 'Ref',
+            ref: '6JNY7V3XF4Z4',
+            phone: '+61 3 9738 9200',
+            cost: 'Pay at Venue',
+            address: '727 Maroondah Hwy, Coldstream VIC 3770',
+            notes: 'Sparkling wine flights & vineyard views.'
+          },
+          {
+            provider: 'Oakridge Wines',
+            subtitle: '2 × Top Rated Flight (Cellar Door)',
+            dates: 'Wed Dec 9 · 3:30 PM – 4:30 PM',
+            refLabel: 'Ref',
+            ref: '65337362',
+            phone: '+61 3 9738 9900',
+            cost: 'A$80.00 Paid (A$40pp)',
+            address: '864 Maroondah Hwy, Coldstream VIC 3770',
+            notes: 'Single-vineyard Chardonnay & Pinot Noir; 2 mins from CHANDON.'
+          },
+          {
+            provider: 'Vue de monde (Melbourne)',
+            subtitle: 'Level 55, Rialto · 2 guests',
+            dates: 'Fri Dec 11 · 7:30 PM',
+            refLabel: 'OpenTable',
+            ref: '56672',
+            phone: '+61 3 9691 3888',
+            cost: 'A$760 due at restaurant (A$380pp)',
+            address: '525 Collins St, Level 55, Rialto, Melbourne VIC 3000',
+            notes: 'Re-confirmed · Chef\'s Tasting Menu · 72h cancel policy. Optional pre-dinner drink at Lui Bar.'
+          }
+        ]
       }
     ];
 
-    const DINING_DATA = [
-      // Yarra Valley
+    const FOOD_WINE_DATA = [
+      // Confirmed
       {
-        region: 'Yarra Valley',
-        category: 'Cellar Door',
-        name: 'Yarra Yering',
-        driveTime: '5 min from Balgownie',
-        style: 'Benchmark Pinot Noir, Dry Red No. 1 (Bordeaux blend) & Shiraz',
-        note: 'One of Australia’s most revered cool-climate estates. Book tasting in advance.',
-        mapQuery: 'Yarra Yering Gruyere'
+        name: 'ONA Coffee | Cafe Brunswick',
+        city: 'Melbourne',
+        types: ['Coffee', 'Dining'],
+        confirmed: false,
+        tag: 'Planned · Tue Dec 8',
+        signatures: 'Pistachio Cream Latte, Dirty Macadamia Latte, Raspberry Candy blend, Okonomiyaki Waffle, Pistachio Hotcakes',
+        hours: 'Mon–Fri 7:30am–3:30pm',
+        notes: 'Free street parking on Ovens St / side streets (watch 1P/2P) or Secure Parking 8 Florence St. Keep luggage hidden in trunk.',
+        address: '22 Ovens St, Brunswick VIC 3056'
       },
       {
-        region: 'Yarra Valley',
-        category: 'Winery & Restaurant',
+        name: 'Ragazzi',
+        city: 'Sydney',
+        types: ['Dining', 'Wine'],
+        confirmed: true,
+        tag: 'Confirmed · Mon Dec 7, 8:30 PM',
+        signatures: 'Handmade pasta (cacio e pepe, crab conchiglie), steak tartare, chilled reds',
+        hours: 'Conf #28971 · 1h 45m seating',
+        notes: 'Optional Chef\'s Menu A$88pp. 24h cancellation policy.',
+        address: 'SE 3, 2-12 Angel Pl, Sydney NSW 2000'
+      },
+      {
+        name: 'Yarra Yering Vineyards',
+        city: 'Yarra Valley',
+        types: ['Wine'],
+        confirmed: true,
+        tag: 'Confirmed · Wed Dec 9, 11:00 AM',
+        signatures: 'Portfolio Tasting — Dry Red No. 1, Pinot Noir, Shiraz',
+        hours: 'Order RVWUL2B · Paid A$110',
+        notes: '1-hour seated tasting. Arrive on time.',
+        address: '4 Briarty Rd, Gruyere VIC 3770'
+      },
+      {
+        name: 'CHANDON Australia',
+        city: 'Yarra Valley',
+        types: ['Wine', 'Dining'],
+        confirmed: true,
+        tag: 'Confirmed · Wed Dec 9, 12:45 PM',
+        signatures: 'Traditional-method sparkling flights & Modern Australian lunch',
+        hours: 'Ref 6JNY7V3XF4Z4 · 2-hr seating',
+        notes: 'Restaurant Indoor for 2 guests overlooking the valley.',
+        address: '727 Maroondah Hwy, Coldstream VIC 3770'
+      },
+      {
         name: 'Oakridge Wines',
-        driveTime: '10 min from Balgownie',
-        style: 'Single-vineyard Chardonnay, Pinot Noir & hatted dining',
-        note: 'Top pick for a long vineyard lunch on Tue Dec 8 or Wed Dec 9.',
-        mapQuery: 'Oakridge Wines Coldstream'
+        city: 'Yarra Valley',
+        types: ['Wine'],
+        confirmed: true,
+        tag: 'Confirmed · Wed Dec 9, 3:30 PM',
+        signatures: 'Top Rated Flight — Single-vineyard Chardonnay & Pinot Noir',
+        hours: 'Ref 65337362 · Paid A$80',
+        notes: 'Cellar Door tasting (3:30–4:30 PM). 2 mins from CHANDON.',
+        address: '864 Maroondah Hwy, Coldstream VIC 3770'
       },
       {
-        region: 'Yarra Valley',
-        category: 'Sparkling House',
-        name: 'Domaine Chandon Australia',
-        driveTime: '10 min from Balgownie',
-        style: 'Traditional-method sparkling wines & panoramic valley terrace',
-        note: 'Great mid-morning or afternoon stop for bubbles with a view.',
-        mapQuery: 'Domaine Chandon Coldstream'
+        name: 'Restaurant 1309 & Balgownie Cellar Door',
+        city: 'Yarra Valley',
+        types: ['Wine', 'Dining'],
+        confirmed: true,
+        tag: 'Confirmed · Tue & Wed 7:30 PM',
+        signatures: 'Wine & Chocolate Pairing (Tue 3:30 PM) + 2-Course Estate Dinner',
+        hours: 'Conf #17064208',
+        notes: 'Dinners + glass of wine included both nights of your stay.',
+        address: '1309 Melba Highway, Yarra Glen VIC 3775'
       },
       {
-        region: 'Yarra Valley',
-        category: 'Gin Distillery',
+        name: 'Vue de monde',
+        city: 'Melbourne',
+        types: ['Dining', 'Wine'],
+        confirmed: true,
+        tag: 'Confirmed · Fri Dec 11, 7:30 PM',
+        signatures: 'Chef\'s Tasting Menu (A$380pp) · Level 55 panoramic views',
+        hours: 'Conf #56672 (Re-confirmed)',
+        notes: '72h cancellation policy. Stop by Lui Bar beforehand if early.',
+        address: '525 Collins St, Level 55, Rialto, Melbourne VIC 3000'
+      },
+      // Recommended Sydney
+      {
+        name: 'Social Society / Small Talk Espresso',
+        city: 'Sydney',
+        types: ['Coffee', 'Dining'],
+        confirmed: false,
+        tag: 'Suggested · Sat Dec 5 Brunch',
+        signatures: 'Chili Crab Eggs, Banoffee Pancakes, specialty flat whites',
+        hours: 'Sat mornings from 5:30am / 6:30am',
+        notes: 'Right by Zetland/Waterloo for an easy post-gym brunch.',
+        address: 'Social Society, Zetland NSW 2017'
+      },
+      {
+        name: 'Bar Copains / Lokal',
+        city: 'Sydney',
+        types: ['Wine', 'Dining'],
+        confirmed: false,
+        tag: 'Suggested · Sat Dec 5 Dinner',
+        signatures: 'Small-producer Australian wines, French-inspired share plates',
+        hours: 'Lokal open Sat 12:30pm–10pm (closed Sun/Mon)',
+        notes: 'Chic Surry Hills neighbourhood wine bars.',
+        address: 'Bar Copains, Surry Hills NSW 2010'
+      },
+      {
+        name: 'The Baxter Inn & Opera Bar',
+        city: 'Sydney',
+        types: ['Wine', 'Dining'],
+        confirmed: false,
+        tag: 'Suggested · Mon Dec 7 Drinks',
+        signatures: 'Sunset harbour drinks (Opera Bar) & whisky/cocktails (Baxter Inn)',
+        hours: 'Baxter Inn opens Mon 4 PM',
+        notes: 'Baxter Inn is a 5-min walk from Ragazzi.',
+        address: '152-156 Clarence St, Sydney NSW 2000'
+      },
+      // Recommended Yarra Valley
+      {
         name: 'Four Pillars Gin Distillery',
-        driveTime: '12 min from Balgownie',
-        style: 'Craft gin tasting paddles, Bloody Shiraz Gin & gin cocktails',
-        note: 'Fun afternoon switch-up in Healesville. Book tasting slots online.',
-        mapQuery: 'Four Pillars Gin Distillery Healesville'
+        city: 'Yarra Valley',
+        types: ['Wine'],
+        confirmed: false,
+        tag: 'Optional · Wed Dec 9 Afternoon',
+        signatures: 'Rare Dry Gin, Bloody Shiraz Gin, tasting paddles',
+        hours: 'Sun–Thu 10:30am–5:30pm',
+        notes: 'Fun palate cleanser in Healesville if you have energy after Oakridge.',
+        address: '2A Lilydale Rd, Healesville VIC 3777'
       },
+      // Recommended Melbourne
       {
-        region: 'Yarra Valley',
-        category: 'Historic Winery',
-        name: 'Yering Station',
-        driveTime: '6 min from Balgownie',
-        style: 'Pinot Noir, Shiraz Viognier & art-filled cellar door',
-        note: 'Victoria’s first vineyard (1838). Easy stop on your drive in from MEL.',
-        mapQuery: 'Yering Station Yarra Glen'
-      },
-      {
-        region: 'Yarra Valley',
-        category: 'Casual Dining & Wine',
-        name: 'Innocent Bystander',
-        driveTime: '12 min from Balgownie',
-        style: 'Wood-fired sourdough pizzas, charcuterie & casual wines on tap',
-        note: 'Relaxed, lively dinner option in Healesville.',
-        mapQuery: 'Innocent Bystander Healesville'
-      },
-      // Sydney
-      {
-        region: 'Sydney',
-        category: 'Harbour Bar',
-        name: 'Opera Bar',
-        driveTime: 'Circular Quay',
-        style: 'Sunset cocktails, oysters & unmatched Harbour Bridge views',
-        note: 'Walk-in friendly; arrive around 5:00–5:30 PM for a waterfront table.',
-        mapQuery: 'Opera Bar Sydney'
-      },
-      {
-        region: 'Sydney',
-        category: 'French Bistro',
-        name: 'Restaurant Hubert',
-        driveTime: 'Sydney CBD',
-        style: 'Subterranean French bistro, live jazz & serious wine list',
-        note: 'Book well ahead for Saturday night.',
-        mapQuery: 'Restaurant Hubert Sydney'
-      },
-      {
-        region: 'Sydney',
-        category: 'Seafood & Market',
-        name: 'Sydney Fish Market',
-        driveTime: 'Pyrmont',
-        style: 'Freshly shucked Sydney Rock oysters, sashimi & grilled seafood',
-        note: 'Best visited Monday morning (Dec 7) before checking into Green Square.',
-        mapQuery: 'Sydney Fish Market'
-      },
-      {
-        region: 'Sydney',
-        category: 'Coffee & Brunch',
-        name: 'Single O / Reuben Hills',
-        driveTime: 'Surry Hills',
-        style: 'Specialty pour-overs, flat whites & creative brunch plates',
-        note: 'Two of Sydney’s most respected coffee roasters.',
-        mapQuery: 'Single O Surry Hills'
-      },
-      // Melbourne
-      {
-        region: 'Melbourne',
-        category: 'Bakery & Coffee',
         name: 'Lune Croissanterie & Patricia Coffee',
-        driveTime: 'Melbourne CBD',
-        style: 'World-famous croissants (Lune) & standing-room espresso (Patricia)',
-        note: 'Easy Free Tram Zone combo on Friday morning after returning the car.',
-        mapQuery: 'Lune Croissanterie Melbourne CBD'
+        city: 'Melbourne',
+        types: ['Coffee'],
+        confirmed: false,
+        tag: 'Suggested · Sat Dec 12',
+        signatures: 'World-famous croissants (Lune) & standing-room espresso (Patricia)',
+        hours: 'Morning / Midday · Free Tram Zone',
+        notes: 'Easy CBD combo right after returning your SIXT car.',
+        address: 'Lune Croissanterie, Melbourne CBD VIC 3000'
       },
       {
-        region: 'Melbourne',
-        category: 'Cocktail Bar & Dining',
-        name: 'Gimlet at Cavendish House',
-        driveTime: 'Melbourne CBD',
-        style: '1920s glamour, wood-fired dining & classic martinis',
-        note: 'One of Melbourne’s best-loved dinner spots; reserve ahead.',
-        mapQuery: 'Gimlet at Cavendish House Melbourne'
-      },
-      {
-        region: 'Melbourne',
-        category: 'Modern Asian',
-        name: 'Supernormal',
-        driveTime: 'Flinders Lane',
-        style: 'New England lobster rolls, duck bao & Tokyo-inspired share plates',
-        note: 'Great Friday night dinner option in the CBD.',
-        mapQuery: 'Supernormal Melbourne'
-      },
-      {
-        region: 'Melbourne',
-        category: 'Brunch',
-        name: 'Top Paddock / Hardware Société',
-        driveTime: 'South Yarra / CBD',
-        style: 'Ricotta hotcakes, baked eggs & top-tier Melbourne coffee',
-        note: 'Top Paddock pairs nicely with a Saturday morning Tan Track loop.',
-        mapQuery: 'Top Paddock South Yarra'
+        name: 'Supernormal / Gimlet / Chin Chin',
+        city: 'Melbourne',
+        types: ['Dining', 'Wine'],
+        confirmed: false,
+        tag: 'Suggested · Thu or Sat Dinner',
+        signatures: 'Lobster rolls (Supernormal), wood-fired classics (Gimlet), SE Asian (Chin Chin)',
+        hours: 'Dinner nightly · CBD',
+        notes: 'Easy Free Tram Zone access from Docklands.',
+        address: '180 Flinders Ln, Melbourne VIC 3000'
       }
     ];
 
     const DEFAULT_CHECKLIST = [
-      { id: 'c1', text: 'Book/confirm Sydney hotel for Dec 5–7 (2 nights)', done: false, priority: true },
-      { id: 'c2', text: 'Book/confirm return flight MEL → HKG for Sun Dec 13', done: false, priority: true },
-      { id: 'c3', text: 'Call Melbourne Lifestyle Apartments (+61 3 7038 2828) to reserve parking for Dec 10–11', done: false, priority: true },
-      { id: 'c4', text: 'Complete Melbourne Lifestyle Apartments pre-check-in portal (rms.t2m.onl/kkKNoO8)', done: false, priority: false },
-      { id: 'c5', text: 'Email Balgownie Estate (reservations@balgownie.com) to book included Dinner for 2 time', done: false, priority: false },
-      { id: 'c6', text: 'Book top Yarra Valley cellar doors (Yarra Yering, Oakridge lunch, Four Pillars)', done: false, priority: false },
-      { id: 'c7', text: 'Pack physical driver\'s license, passport & physical credit card for SIXT pickup', done: false, priority: false },
-      { id: 'c8', text: 'Complete Cathay Pacific CX161 online check-in (48h prior) & Jetstar JQ 509 check-in', done: false, priority: false },
-      { id: 'c9', text: 'Confirm Australia ETA visa status for both passengers', done: false, priority: false }
+      { id: 'chk-1', text: 'Book Return Flight (HX036 Confirmed, PNR NYDPD1)', done: true, priority: false },
+      { id: 'chk-2', text: 'Confirm Vue de monde dinner (Re-confirmed #56672)', done: true, priority: false },
+      { id: 'chk-3', text: 'Book Balgownie Estate Wine/Chocolate Pairing & Restaurant 1309 dinners (Dec 8 & 9, 7:30 PM)', done: true, priority: false },
+      { id: 'chk-4', text: 'Book Wed Dec 9 Yarra Valley wineries (Yarra Yering, CHANDON, Oakridge)', done: true, priority: false },
+      { id: 'chk-5', text: 'Extend SIXT car rental to Sat Dec 12 (Ref 9742074780)', done: true, priority: false },
+      { id: 'chk-6', text: 'Confirm Melbourne Lifestyle Apartments parking for TWO nights (Thu Dec 10 & Fri Dec 11) via +61 3 7038 2828', done: false, priority: true },
+      { id: 'chk-7', text: 'Finalize Wed Dec 9 Yarra Valley driver / local taxi loop (Balgownie → Yarra Yering 11:00 → CHANDON 12:45 → Oakridge 3:30 → Balgownie 4:30)', done: false, priority: true },
+      { id: 'chk-8', text: 'Pack physical driver\'s license, passport & physical credit card for SIXT pickup (Tue Dec 8, 11:30 AM)', done: false, priority: true },
+      { id: 'chk-9', text: 'Install EasyPark app for Melbourne street parking', done: false, priority: false },
+      { id: 'chk-10', text: 'Refuel SIXT car before 11:00 AM return on Sat Dec 12 (99 Spencer St, Docklands)', done: false, priority: false }
+    ];
+
+    const PARKING_GUIDE = [
+      {
+        id: 'pg-melb',
+        title: 'Melbourne CBD Street Parking & Driving Rules',
+        badge: 'Must Know',
+        bullets: [
+          '<strong>Street Meters (~A$7.30/hr):</strong> Install the <strong>EasyPark</strong> app — gives you <strong>15 mins free short stay</strong> in City of Melbourne and avoids hunting for coins.',
+          '<strong>1P / 2P Limits:</strong> Strict time caps — you cannot feed the meter in the same spot once time expires. Always check the arrow direction on signs.',
+          '<strong>Red "C" Clearway Zones:</strong> NEVER park during weekday peak hours (typically 7:30–9:30am & 4:00–6:00pm) — <strong>instant tow-away</strong> and heavy fines.',
+          '<strong>Hook Turns:</strong> At CBD tram intersections with "Right Turn From Left Only" signs, pull into the far-left lane and wait for the cross-street light to turn green before turning right.',
+          '<strong>Tollways (CityLink / EastLink):</strong> Cashless electronic tolls — confirm SIXT e-Tag coverage when picking up your car.'
+        ]
+      },
+      {
+        id: 'pg-brunswick',
+        title: 'Brunswick Parking for ONA Coffee (Tue Dec 8)',
+        badge: 'Tomorrow',
+        bullets: [
+          '<strong>Free Street Parking (First Try):</strong> Look along <strong>Ovens St, Hope St, Ballarat St, or Breese St</strong>. Watch carefully for 1P/2P or Resident Permit Zone signs, and avoid Sydney Rd Clearway.',
+          '<strong>Backup 24h Paid Park 1:</strong> <a href="https://www.google.com/maps/search/?api=1&query=Secure+Parking+8+Florence+St+Brunswick" target="_blank" class="text-eucalyptus-700 underline font-semibold">Secure Parking – Brunswick Market (8 Florence St)</a> — 5–8 min walk.',
+          '<strong>Backup 24h Paid Park 2:</strong> <a href="https://www.google.com/maps/search/?api=1&query=Secure+Parking+Dawson+St+Brunswick" target="_blank" class="text-eucalyptus-700 underline font-semibold">Secure Parking (Dawson St)</a> — short walk.',
+          '<strong>Luggage Safety:</strong> Keep all suitcases and bags <strong>100% hidden in the trunk</strong> before parking.'
+        ]
+      },
+      {
+        id: 'pg-docklands',
+        title: 'Docklands Apartment & 24h Backup Car Parks (Dec 10–12)',
+        badge: '2 Nights',
+        bullets: [
+          '<strong>Primary (Apartment Bay):</strong> Pre-book secure parking for <strong>BOTH Thu Dec 10 & Fri Dec 11</strong> with Melbourne Lifestyle Apartments (<a href="tel:+61370382828" class="text-eucalyptus-700 underline font-semibold">+61 3 7038 2828</a>). Use the short-term check-in bay in <strong>Adela Lane</strong> (between 883–889 Collins St) while collecting keys.',
+          '<strong>Backup 1 (24h):</strong> <a href="https://www.google.com/maps/search/?api=1&query=Secure+Parking+700+Collins+St+Melbourne" target="_blank" class="text-eucalyptus-700 underline font-semibold">Secure Parking – 700 Collins St</a> (24h — ideal for 7 AM Great Ocean Road departure).',
+          '<strong>Backup 2 (24h):</strong> <a href="https://www.google.com/maps/search/?api=1&query=Care+Park+55+Merchant+St+Docklands" target="_blank" class="text-eucalyptus-700 underline font-semibold">Care Park – 55 Merchant St (EXO Docklands)</a> (24h, steps from 893A Collins St).',
+          '<strong>Backup 3 (Best Value 24h):</strong> <a href="https://www.google.com/maps/search/?api=1&query=The+District+Docklands+East+Car+Park" target="_blank" class="text-eucalyptus-700 underline font-semibold">The District Docklands East Car Park</a> (24h, A$20/day cap).',
+          '<strong>Backup 4 (Pre-book):</strong> Wilson Parking 800 Bourke St (~A$31/24h pre-book, closes 9 PM Thu). <strong>AVOID Wilson 750 Collins St</strong> (closed weekends!).'
+        ]
+      }
     ];
 
     // =========================================================================
-    // 2. STATE & LOCAL STORAGE
+    // 2. STATE & PERSISTENCE
     // =========================================================================
 
-    const STORAGE_KEY_STATUS = 'aus2026_itinerary_statuses_v1';
-    const STORAGE_KEY_CHECKLIST = 'aus2026_checklist_v1';
+    const STORAGE_KEY_CHECKLIST = 'aus2026_v2_checklist';
+    let activeTab = 'itinerary';
+    let selectedDayId = 'dec-8'; // Default to upcoming travel day (Tue Dec 8)
+    let foodCityFilter = 'All';
+    let foodTypeFilter = 'All';
+    let openNotes = {};
+    let openAccordions = { 'pg-brunswick': true };
 
-    let currentTab = 'itinerary';
-    let selectedDay = 'All';
-    let selectedCity = 'All';
-    let selectedDiningRegion = 'All';
+    let checklistItems = loadChecklist();
 
-    let savedStatuses = loadJSON(STORAGE_KEY_STATUS, {});
-    let checklistData = loadJSON(STORAGE_KEY_CHECKLIST, DEFAULT_CHECKLIST);
-
-    function loadJSON(key, fallback) {
+    function loadChecklist() {
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+        const raw = localStorage.getItem(STORAGE_KEY_CHECKLIST);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
       } catch (e) {
-        return JSON.parse(JSON.stringify(fallback));
+        return JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
       }
     }
 
-    function saveJSON(key, data) {
+    function saveChecklist() {
       try {
-        localStorage.setItem(key, JSON.stringify(data));
-      } catch (e) {
-        // Ignore storage quota errors
-      }
+        localStorage.setItem(STORAGE_KEY_CHECKLIST, JSON.stringify(checklistItems));
+      } catch (e) {}
     }
 
     // =========================================================================
-    // 3. NAVIGATION & FILTERING
+    // 3. NAVIGATION
     // =========================================================================
 
-    function switchTab(tabName) {
-      currentTab = tabName;
+    function switchTab(tab) {
+      activeTab = tab;
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
 
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isActive = btn.id === `tab-${tabName}`;
-        btn.className = isActive
-          ? 'nav-tab flex-1 min-w-[84px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-sand-50 text-navy-900 shadow-sm'
-          : 'nav-tab flex-1 min-w-[84px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-sand-200 hover:bg-navy-800';
+      // Show day selector bar only on Itinerary tab
+      const dayBar = document.getElementById('headerDayBar');
+      if (tab === 'itinerary') {
+        dayBar.classList.remove('hidden');
+      } else {
+        dayBar.classList.add('hidden');
+      }
+
+      // Highlight bottom nav
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const isCurrent = btn.id === `nav-${tab}`;
+        btn.className = isCurrent
+          ? 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition bg-eucalyptus-50 text-eucalyptus-800'
+          : 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-slate-400 hover:text-slate-600';
       });
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function setCityFilter(city) {
-      selectedCity = city;
-      selectedDay = 'All';
-      renderItinerary();
-    }
-
-    function setDayFilter(day) {
-      selectedDay = day;
-      renderItinerary();
-    }
-
-    function setDiningFilter(region) {
-      selectedDiningRegion = region;
-      renderDining();
-    }
-
     // =========================================================================
-    // 4. RENDERING: ITINERARY
+    // 4. RENDER: ITINERARY
     // =========================================================================
 
-    function getStatusStyle(status) {
+    function selectDay(dayId) {
+      selectedDayId = dayId;
+      renderDayPills();
+      renderItineraryDay();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderDayPills() {
+      const container = document.getElementById('headerDayBar');
+      container.innerHTML = ITINERARY_DAYS.map(d => {
+        const isSelected = d.id === selectedDayId;
+        const isHighlight = d.highlight && !isSelected;
+        return `
+          <button
+            onclick="selectDay('${d.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex flex-col items-center min-w-[58px] active:scale-95 ${
+              isSelected
+                ? 'bg-sand-50 text-eucalyptus-900 shadow-sm'
+                : isHighlight
+                  ? 'bg-terracotta-500/90 text-white border border-terracotta-100/40'
+                  : 'bg-white/10 text-sand-200 hover:bg-white/20'
+            }"
+          >
+            <span class="text-[10px] uppercase opacity-80 leading-none">${d.dayLabel}</span>
+            <span class="mt-0.5 leading-none">${d.shortDate}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadge(status) {
       switch (status) {
-        case 'Confirmed': return 'bg-eucalyptus-50 text-eucalyptus-700 border-eucalyptus-100';
-        case 'To Book': return 'bg-burgundy-50 text-burgundy-700 border-burgundy-100';
-        case 'Done': return 'bg-slate-100 text-slate-500 border-slate-200 line-through';
-        default: return 'bg-sand-100 text-navy-800 border-sand-200';
+        case 'Confirmed': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'Critical Deadline': return 'bg-terracotta-50 text-terracotta-700 border-terracotta-500/40 font-bold';
+        case 'Planned': return 'bg-eucalyptus-50 text-eucalyptus-700 border-eucalyptus-200';
+        default: return 'bg-sand-100 text-slate-600 border-sand-200';
       }
     }
 
-    function cycleItemStatus(itemId, defaultStatus) {
-      const current = savedStatuses[itemId] || defaultStatus;
-      const nextIdx = (STATUS_CYCLE.indexOf(current) + 1) % STATUS_CYCLE.length;
-      const nextStatus = STATUS_CYCLE[nextIdx];
-      savedStatuses[itemId] = nextStatus;
-      saveJSON(STORAGE_KEY_STATUS, savedStatuses);
-      renderItinerary();
-      showToast(`Marked as ${nextStatus}`);
+    function toggleNote(itemId) {
+      openNotes[itemId] = !openNotes[itemId];
+      renderItineraryDay();
     }
 
-    function renderItinerary() {
-      // Update city pills
-      document.querySelectorAll('.city-pill').forEach(btn => {
-        const active = btn.dataset.city === selectedCity;
-        btn.className = active
-          ? 'city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition bg-navy-900 text-white'
-          : 'city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition bg-sand-100 text-slate-600 hover:bg-sand-200';
-      });
+    function renderItineraryDay() {
+      const day = ITINERARY_DAYS.find(d => d.id === selectedDayId) || ITINERARY_DAYS[0];
+      const container = document.getElementById('itineraryContent');
 
-      // Filter days by city first
-      const cityDays = selectedCity === 'All'
-        ? ITINERARY_DATA
-        : ITINERARY_DATA.filter(d => d.city === selectedCity);
-
-      // Render Day Selector Pills
-      const pillsEl = document.getElementById('dayPillsContainer');
-      let pillsHTML = `
-        <button onclick="setDayFilter('All')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
-          selectedDay === 'All' ? 'bg-eucalyptus-600 text-white' : 'bg-sand-50 text-slate-600 border border-sand-200 hover:bg-sand-100'
-        }">All Days</button>
-      `;
-      cityDays.forEach(d => {
-        const active = selectedDay === d.day;
-        pillsHTML += `
-          <button onclick="setDayFilter(${d.day})" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
-            active ? 'bg-eucalyptus-600 text-white' : 'bg-sand-50 text-slate-600 border border-sand-200 hover:bg-sand-100'
-          }">Day ${d.day} · ${d.date.split(', ')[1]}</button>
-        `;
-      });
-      pillsEl.innerHTML = pillsHTML;
-
-      // Filter displayed days
-      const visibleDays = selectedDay === 'All'
-        ? cityDays
-        : cityDays.filter(d => d.day === selectedDay);
-
-      // Render Timeline Cards
-      const listEl = document.getElementById('itineraryList');
-      listEl.innerHTML = visibleDays.map(dayObj => {
-        const itemsHTML = dayObj.items.map(item => {
-          const status = savedStatuses[item.id] || item.status;
-          const badgeClass = getStatusStyle(status);
-          const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`;
-
-          return `
-            <div class="p-4 flex flex-col sm:flex-row sm:items-start gap-3 hover:bg-sand-50/60 transition">
-              <div class="sm:w-16 shrink-0 flex items-center justify-between sm:block">
-                <span class="text-xs font-bold text-navy-700 bg-navy-50 px-2 py-1 rounded-lg inline-block">${item.time}</span>
-                <button
-                  onclick="cycleItemStatus('${item.id}', '${item.status}')"
-                  class="sm:hidden text-[11px] font-semibold px-2.5 py-1 rounded-full border ${badgeClass} transition active:scale-95"
-                  title="Tap to change status"
-                >${status}</button>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                  <h4 class="font-semibold text-sm text-navy-900 leading-snug ${status === 'Done' ? 'line-through text-slate-400' : ''}">${item.title}</h4>
-                  <button
-                    onclick="cycleItemStatus('${item.id}', '${item.status}')"
-                    class="hidden sm:inline-block shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeClass} transition hover:opacity-80 active:scale-95"
-                    title="Click to cycle status"
-                  >${status}</button>
-                </div>
-                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.desc}</p>
-                <div class="mt-2">
-                  <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-eucalyptus-600 hover:text-eucalyptus-700">
-                    <span>📍 Open in Google Maps</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
+      const cardsHTML = day.items.map(item => {
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address)}`;
+        const isExpanded = openNotes[item.id] !== false; // Default open for easy reading, collapsible on tap
+        const isCritical = item.status === 'Critical Deadline';
 
         return `
-          <article class="bg-white rounded-2xl shadow-sm border border-sand-200 overflow-hidden">
-            <div class="bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white flex items-center justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded-md">Day ${dayObj.day}</span>
-                  <span class="text-xs text-sand-200 font-medium">${dayObj.date}</span>
-                </div>
-                <h3 class="font-serif text-base sm:text-lg font-bold mt-0.5">${dayObj.title}</h3>
-                <p class="text-xs text-sand-300">${dayObj.subtitle}</p>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${isCritical ? 'border-terracotta-500/50 ring-1 ring-terracotta-500/15' : 'border-sand-200'} space-y-2.5">
+            <!-- Top Row: Time + Status + Duration -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isCritical ? 'bg-terracotta-500 text-white' : 'bg-eucalyptus-50 text-eucalyptus-800'}">${item.time}</span>
+                ${item.duration ? `<span class="text-[11px] font-medium text-slate-500 bg-sand-100 px-2 py-0.5 rounded-md">${item.duration}</span>` : ''}
               </div>
-              <span class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 text-sand-100">${dayObj.city}</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${getStatusBadge(item.status)}">
+                ${item.status === 'Confirmed' ? '✓ ' : item.status === 'Critical Deadline' ? '⏰ ' : ''}${item.status}
+              </span>
             </div>
-            <div class="divide-y divide-sand-100">
-              ${itemsHTML}
+
+            <!-- Title & Address -->
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${item.title}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${item.address}</p>
             </div>
-          </article>
+
+            <!-- Expandable Notes -->
+            ${item.notes ? `
+              <div>
+                <button onclick="toggleNote('${item.id}')" class="text-[11px] font-semibold text-eucalyptus-700 hover:underline flex items-center gap-1">
+                  <span>${isExpanded ? '▾ Hide notes & tips' : '▸ Show notes & tips'}</span>
+                </button>
+                ${isExpanded ? `
+                  <p class="text-xs text-slate-600 mt-1.5 bg-sand-50 border border-sand-200/70 rounded-xl p-2.5 leading-relaxed">
+                    ${item.notes}
+                  </p>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Action Row: Maps + Copy Ref -->
+            <div class="pt-1 flex flex-wrap items-center gap-2">
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold bg-sand-100 hover:bg-sand-200 text-eucalyptus-900 px-3 py-1.5 rounded-xl transition">
+                <span>📍 Google Maps</span>
+              </a>
+              ${item.ref ? `
+                <button onclick="copyToClipboard('${item.ref}', 'Copied Ref: ${item.ref}')" class="inline-flex items-center gap-1 text-xs font-semibold bg-eucalyptus-800 hover:bg-eucalyptus-900 text-white px-3 py-1.5 rounded-xl transition active:scale-95">
+                  <span>📋 Copy Ref: ${item.ref}</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
         `;
       }).join('');
+
+      container.innerHTML = `
+        <!-- Day Header Card -->
+        <div class="bg-gradient-to-br from-eucalyptus-800 to-slate-800 text-white rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sand-300">${day.fullDate}</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-sand-100">${day.city}</span>
+          </div>
+          <h2 class="font-serif text-lg sm:text-xl font-bold mt-1 leading-snug">${day.title}</h2>
+          <p class="text-xs text-sand-200 mt-0.5">${day.subtitle}</p>
+        </div>
+
+        <!-- Timeline Cards -->
+        <div class="space-y-3">
+          ${cardsHTML}
+        </div>
+      `;
     }
 
     // =========================================================================
-    // 5. RENDERING: BOOKINGS WALLET
+    // 5. RENDER: BOOKINGS WALLET
     // =========================================================================
 
     function renderBookings() {
-      const container = document.getElementById('bookingsList');
-      container.innerHTML = BOOKINGS_DATA.map(b => {
-        const isMissing = b.status === 'Missing';
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.mapQuery)}`;
-
-        return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border ${isMissing ? 'border-burgundy-600/40 ring-1 ring-burgundy-600/10' : 'border-sand-200'} flex flex-col justify-between gap-3">
-            <div>
-              <!-- Header -->
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-xl">${b.icon}</span>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${b.type}</span>
-                </div>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                  isMissing ? 'bg-burgundy-50 text-burgundy-700 border border-burgundy-100' : 'bg-eucalyptus-50 text-eucalyptus-700 border border-eucalyptus-100'
-                }">
-                  ${isMissing ? '⚠️ Missing / To Book' : '✓ Confirmed'}
-                </span>
-              </div>
-
-              <!-- Title & Dates -->
-              <h3 class="font-bold text-navy-900 text-base mt-2 leading-snug">${b.title}</h3>
-              <p class="text-xs font-semibold text-eucalyptus-700 mt-0.5">${b.dates}</p>
-
-              <!-- Details List -->
-              <ul class="mt-2.5 space-y-1 text-xs text-slate-600">
-                ${b.details.map(d => `<li class="flex items-start gap-1.5"><span class="text-sand-300 mt-0.5">•</span><span>${d}</span></li>`).join('')}
-              </ul>
-            </div>
-
-            <!-- Action Buttons & Copy Ref -->
-            <div class="pt-3 border-t border-sand-100 flex flex-wrap items-center gap-2">
-              ${b.ref ? `
-                <button onclick="copyText('${b.ref}', '${b.refLabel} copied: ${b.ref}')" class="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition active:scale-95">
-                  <span>📋 Copy ${b.refLabel}: ${b.ref}</span>
-                </button>
-              ` : ''}
-              ${b.extraRef ? `
-                <button onclick="copyText('28781', 'Voucher copied: 28781')" class="inline-flex items-center gap-1 bg-sand-100 hover:bg-sand-200 text-navy-900 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition">
-                  <span>📋 ${b.extraRef}</span>
-                </button>
-              ` : ''}
-              ${b.phone ? `
-                <a href="tel:${b.phone.replace(/\s+/g, '')}" class="inline-flex items-center gap-1 bg-eucalyptus-50 hover:bg-eucalyptus-100 text-eucalyptus-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition">
-                  <span>📞 ${b.phone}</span>
-                </a>
-              ` : ''}
-              ${b.portalUrl ? `
-                <a href="${b.portalUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-burgundy-50 hover:bg-burgundy-100 text-burgundy-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition">
-                  <span>🔗 Pre-Check-In Portal</span>
-                </a>
-              ` : ''}
-              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-sand-50 hover:bg-sand-100 text-slate-700 border border-sand-200 text-xs font-semibold px-3 py-1.5 rounded-xl transition">
-                <span>📍 Maps</span>
-              </a>
-            </div>
+      const container = document.getElementById('bookingsContainer');
+      container.innerHTML = BOOKINGS_GROUPS.map(group => `
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 px-1">
+            <span class="text-lg">${group.icon}</span>
+            <h3 class="font-serif text-base font-bold text-eucalyptus-900">${group.groupTitle}</h3>
           </div>
-        `;
-      }).join('');
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${group.items.map(b => {
+              const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`;
+              return `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand-200 flex flex-col justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${b.provider}</h4>
+                      <span class="shrink-0 text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Confirmed</span>
+                    </div>
+                    <p class="text-xs text-slate-500">${b.subtitle}</p>
+                    <p class="text-xs font-semibold text-eucalyptus-700">${b.dates}</p>
+                    <p class="text-xs font-semibold text-terracotta-700">${b.cost}</p>
+                    <p class="text-xs text-slate-600 bg-sand-50 rounded-xl p-2.5 border border-sand-100 leading-relaxed mt-1">${b.notes}</p>
+                  </div>
+
+                  <div class="pt-2 border-t border-sand-100 flex flex-wrap items-center gap-2">
+                    <button onclick="copyToClipboard('${b.ref}', 'Copied ${b.refLabel}: ${b.ref}')" class="inline-flex items-center gap-1 bg-eucalyptus-800 hover:bg-eucalyptus-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition active:scale-95">
+                      <span>📋 ${b.refLabel}: ${b.ref}</span>
+                    </button>
+                    ${b.extraRef ? `<span class="text-[11px] font-medium text-slate-500 bg-sand-100 px-2.5 py-1 rounded-lg">${b.extraRef}</span>` : ''}
+                    ${b.phone ? `
+                      <a href="tel:${b.phone.replace(/\s+/g, '')}" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+                        <span>📞 Call</span>
+                      </a>
+                    ` : ''}
+                    <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-sand-100 hover:bg-sand-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+                      <span>📍 Maps</span>
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
     // =========================================================================
-    // 6. RENDERING: WINE & DINING
+    // 6. RENDER: FOOD & WINE DIRECTORY
     // =========================================================================
 
-    function renderDining() {
-      document.querySelectorAll('.dining-pill').forEach(btn => {
-        const active = btn.dataset.dining === selectedDiningRegion;
+    function setFoodCity(city) {
+      foodCityFilter = city;
+      renderFoodDirectory();
+    }
+
+    function setFoodType(type) {
+      foodTypeFilter = type;
+      renderFoodDirectory();
+    }
+
+    function renderFoodDirectory() {
+      document.querySelectorAll('.food-city-pill').forEach(btn => {
+        const active = btn.dataset.foodCity === foodCityFilter;
         btn.className = active
-          ? 'dining-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-burgundy-600 text-white'
-          : 'dining-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-sand-100 text-slate-600 hover:bg-sand-200';
+          ? 'food-city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0 bg-eucalyptus-800 text-white'
+          : 'food-city-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0 bg-sand-100 text-slate-600 hover:bg-sand-200';
       });
 
-      const items = selectedDiningRegion === 'All'
-        ? DINING_DATA
-        : DINING_DATA.filter(d => d.region === selectedDiningRegion);
+      document.querySelectorAll('.food-type-pill').forEach(btn => {
+        const active = btn.dataset.foodType === foodTypeFilter;
+        btn.className = active
+          ? 'food-type-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0 bg-terracotta-500 text-white'
+          : 'food-type-pill px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0 bg-sand-100 text-slate-600 hover:bg-sand-200';
+      });
 
-      const container = document.getElementById('diningList');
-      container.innerHTML = items.map(item => {
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`;
+      const filtered = FOOD_WINE_DATA.filter(item => {
+        const cityMatch = foodCityFilter === 'All' || item.city === foodCityFilter;
+        const typeMatch =
+          foodTypeFilter === 'All' ||
+          (foodTypeFilter === 'Confirmed' ? item.confirmed : item.types.includes(foodTypeFilter));
+        return cityMatch && typeMatch;
+      });
+
+      const container = document.getElementById('foodDirectoryList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">No spots match that filter combination.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address)}`;
         return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand-200 flex flex-col justify-between gap-3">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand-200 flex flex-col justify-between gap-2.5">
             <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-burgundy-600 bg-burgundy-50 px-2.5 py-0.5 rounded-full">${item.region} · ${item.category}</span>
-                <span class="text-[11px] font-medium text-slate-500">${item.driveTime}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${item.confirmed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-terracotta-50 text-terracotta-700 border border-terracotta-100'}">${item.tag}</span>
+                <span class="text-[11px] font-semibold text-slate-400">${item.city}</span>
               </div>
-              <h3 class="font-serif font-bold text-navy-900 text-base mt-2">${item.name}</h3>
-              <p class="text-xs font-semibold text-eucalyptus-700 mt-1">${item.style}</p>
-              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.note}</p>
+              <h3 class="font-serif font-bold text-slate-900 text-base mt-2">${item.name}</h3>
+              <p class="text-xs font-semibold text-eucalyptus-700 mt-1">${item.signatures}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${item.hours}</p>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.notes}</p>
             </div>
-            <div class="pt-2.5 border-t border-sand-100">
-              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-navy-800 hover:text-eucalyptus-600 transition">
-                <span>📍 View on Google Maps →</span>
+            <div class="pt-2 border-t border-sand-100 flex items-center justify-between">
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-eucalyptus-800 hover:text-terracotta-600 transition">
+                📍 Open in Google Maps →
               </a>
             </div>
           </div>
@@ -1236,102 +1505,117 @@
     }
 
     // =========================================================================
-    // 7. RENDERING: CHECKLIST
+    // 7. RENDER: CHECKLIST & PARKING GUIDE
     // =========================================================================
 
-    function toggleChecklistItem(id) {
-      checklistData = checklistData.map(item =>
+    function toggleChecklist(id) {
+      checklistItems = checklistItems.map(item =>
         item.id === id ? { ...item, done: !item.done } : item
       );
-      saveJSON(STORAGE_KEY_CHECKLIST, checklistData);
+      saveChecklist();
       renderChecklist();
     }
 
-    function addCustomChecklistItem(event) {
-      event.preventDefault();
+    function addCustomChecklist(e) {
+      e.preventDefault();
       const input = document.getElementById('newChecklistInput');
       const text = input.value.trim();
       if (!text) return;
-
-      checklistData.push({
-        id: 'custom-' + Date.now(),
-        text,
-        done: false,
-        priority: false,
-        custom: true
-      });
-      saveJSON(STORAGE_KEY_CHECKLIST, checklistData);
+      checklistItems.push({ id: 'custom-' + Date.now(), text, done: false, priority: false, custom: true });
+      saveChecklist();
       input.value = '';
       renderChecklist();
       showToast('Added to checklist');
     }
 
-    function deleteChecklistItem(id) {
-      checklistData = checklistData.filter(item => item.id !== id);
-      saveJSON(STORAGE_KEY_CHECKLIST, checklistData);
+    function deleteChecklist(id) {
+      checklistItems = checklistItems.filter(i => i.id !== id);
+      saveChecklist();
       renderChecklist();
       showToast('Item removed');
     }
 
+    function resetChecklist() {
+      checklistItems = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      saveChecklist();
+      renderChecklist();
+      showToast('Checklist reset');
+    }
+
     function renderChecklist() {
-      const total = checklistData.length;
-      const doneCount = checklistData.filter(i => i.done).length;
-      const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+      const total = checklistItems.length;
+      const done = checklistItems.filter(i => i.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
 
       document.getElementById('checklistPercent').textContent = `${pct}%`;
       document.getElementById('checklistBar').style.width = `${pct}%`;
-      document.getElementById('headerProgressText').textContent = `${doneCount}/${total} Ready`;
+      document.getElementById('headerProgressText').textContent = `${done}/${total} Done`;
 
-      const container = document.getElementById('checklistItems');
-      container.innerHTML = checklistData.map(item => `
-        <div class="p-3.5 sm:p-4 flex items-start gap-3 hover:bg-sand-50/70 transition">
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = checklistItems.map(item => `
+        <div class="p-3.5 flex items-start gap-3 hover:bg-sand-50/70 transition">
           <input
             type="checkbox"
-            id="chk-${item.id}"
+            id="box-${item.id}"
             ${item.done ? 'checked' : ''}
-            onchange="toggleChecklistItem('${item.id}')"
-            class="mt-0.5 w-5 h-5 rounded-md border-sand-300 text-eucalyptus-600 focus:ring-eucalyptus-600 cursor-pointer shrink-0"
+            onchange="toggleChecklist('${item.id}')"
+            class="mt-0.5 w-5 h-5 rounded-md border-sand-300 text-emerald-600 focus:ring-emerald-600 cursor-pointer shrink-0"
           />
-          <label for="chk-${item.id}" class="flex-1 text-sm cursor-pointer leading-snug ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">
-            ${item.priority && !item.done ? '<span class="inline-block text-[10px] font-bold uppercase bg-burgundy-50 text-burgundy-700 px-1.5 py-0.5 rounded mr-1.5 align-middle">Priority</span>' : ''}
+          <label for="box-${item.id}" class="flex-1 text-sm cursor-pointer leading-snug ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">
+            ${item.priority && !item.done ? '<span class="inline-block text-[10px] font-bold uppercase bg-terracotta-50 text-terracotta-700 border border-terracotta-100 px-1.5 py-0.5 rounded mr-1.5 align-middle">Priority</span>' : ''}
             ${item.text}
           </label>
-          ${item.custom ? `
-            <button onclick="deleteChecklistItem('${item.id}')" class="text-xs text-slate-400 hover:text-burgundy-600 px-1.5" title="Delete">✕</button>
-          ` : ''}
+          ${item.custom ? `<button onclick="deleteChecklist('${item.id}')" class="text-xs text-slate-400 hover:text-terracotta-600 px-1">✕</button>` : ''}
         </div>
       `).join('');
     }
 
-    function resetLocalData() {
-      savedStatuses = {};
-      checklistData = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
-      saveJSON(STORAGE_KEY_STATUS, savedStatuses);
-      saveJSON(STORAGE_KEY_CHECKLIST, checklistData);
-      renderItinerary();
-      renderChecklist();
-      showToast('Reset to default trip data');
+    function toggleParkingAccordion(id) {
+      openAccordions[id] = !openAccordions[id];
+      renderParkingGuide();
+    }
+
+    function renderParkingGuide() {
+      const container = document.getElementById('parkingAccordion');
+      container.innerHTML = PARKING_GUIDE.map(sec => {
+        const isOpen = !!openAccordions[sec.id];
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-sand-200 overflow-hidden">
+            <button onclick="toggleParkingAccordion('${sec.id}')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-sand-50/60 transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-sm text-eucalyptus-900 leading-snug">${sec.title}</span>
+                <span class="shrink-0 text-[10px] font-bold uppercase bg-sand-100 text-eucalyptus-800 px-2 py-0.5 rounded-full">${sec.badge}</span>
+              </div>
+              <span class="text-slate-400 text-sm shrink-0">${isOpen ? '▾' : '▸'}</span>
+            </button>
+            ${isOpen ? `
+              <ul class="px-4 pb-4 pt-1 space-y-2 text-xs text-slate-600 border-t border-sand-100">
+                ${sec.bullets.map(b => `<li class="flex items-start gap-2 leading-relaxed"><span class="text-terracotta-500 mt-0.5">•</span><span>${b}</span></li>`).join('')}
+              </ul>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================================
-    // 8. UTILITIES: CLIPBOARD & TOAST
+    // 8. CLIPBOARD & TOAST UTILITIES
     // =========================================================================
 
-    function copyText(text, message) {
-      // Reliable clipboard copy that works in iframes and mobile browsers
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
+    function copyToClipboard(text, message) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
       try {
         document.execCommand('copy');
         showToast(message || `Copied: ${text}`);
-      } catch (err) {
+      } catch (e) {
         showToast('Unable to copy automatically');
       }
-      document.body.removeChild(textarea);
+      document.body.removeChild(ta);
     }
 
     let toastTimer = null;
@@ -1340,7 +1624,6 @@
       document.getElementById('toastMsg').textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
-
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
@@ -1349,14 +1632,17 @@
     }
 
     // =========================================================================
-    // 9. INITIALIZE APP
+    // 9. INITIALIZE
     // =========================================================================
+
     document.addEventListener('DOMContentLoaded', () => {
-      switchTab('itinerary');
-      renderItinerary();
+      renderDayPills();
+      renderItineraryDay();
       renderBookings();
-      renderDining();
+      renderFoodDirectory();
       renderChecklist();
+      renderParkingGuide();
+      switchTab('itinerary');
     });
   </script>
 </body>
