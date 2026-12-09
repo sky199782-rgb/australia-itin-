@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="澳洲行程 2026" />
+  <title>Australia 2026 Live Itinerary Editor</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            tealbrand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    /* Bottom sheet slide-up animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-animate {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen pb-24">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-tealbrand-700 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">澳洲之旅 2026</h1>
+            <span id="saveStatusBadge" class="inline-flex items-center gap-1 text-[11px] font-medium bg-white/15 border border-white/20 px-2 py-0.5 rounded-full shrink-0">
+              <span id="saveStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+              <span id="saveStatusText">載入中...</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-tealbrand-100 truncate mt-0.5">Ka Yue &amp; Yuet Han · Dec 4–13, 2026</p>
+        </div>
+
+        <button
+          onclick="openSyncModal()"
+          class="min-h-[40px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold flex items-center gap-1.5 shrink-0 active:scale-95 transition"
+          aria-label="備份或同步行程"
+        >
+          <span>☁️</span>
+          <span>備份/同步</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Day Selector (visible on Itinerary tab) -->
+      <div id="daySelectorBar" class="mt-2.5 -mx-1 px-1 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-4">
+
+    <!-- ========== TAB 1: ITINERARY (行程) ========== -->
+    <section id="tab-itinerary" class="tab-panel space-y-4">
+      <div id="itineraryDayHeader"></div>
+      <div id="itineraryItemsList" class="space-y-3"></div>
+      <button
+        onclick="openActivityModal(null)"
+        class="w-full min-h-[48px] bg-tealbrand-700 hover:bg-tealbrand-800 text-white font-semibold text-sm rounded-2xl shadow-sm flex items-center justify-center gap-2 active:scale-[0.99] transition"
+      >
+        <span class="text-lg leading-none">＋</span>
+        <span>新增行程</span>
+      </button>
+    </section>
+
+    <!-- ========== TAB 2: BOOKINGS (預訂) ========== -->
+    <section id="tab-bookings" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-slate-900 text-base">預訂紀錄 Wallet</h2>
+          <button
+            onclick="openBookingModal(null)"
+            class="min-h-[38px] px-3.5 py-1.5 bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-semibold rounded-xl active:scale-95 transition"
+          >
+            ＋ 新增預訂
+          </button>
+        </div>
+        <input
+          id="bookingSearchInput"
+          type="text"
+          oninput="renderBookings()"
+          placeholder="搜尋預訂名稱、編號或地點..."
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-600/30 focus:border-tealbrand-600"
+        />
+        <div id="bookingFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div id="bookingsList" class="space-y-3"></div>
+    </section>
+
+    <!-- ========== TAB 3: FOOD & WINE (美食) ========== -->
+    <section id="tab-food" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-slate-900 text-base">美食與酒莊清單</h2>
+          <button
+            onclick="openFoodModal(null)"
+            class="min-h-[38px] px-3.5 py-1.5 bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-semibold rounded-xl active:scale-95 transition"
+          >
+            ＋ 新增餐廳/酒莊
+          </button>
+        </div>
+        <div id="foodAreaFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div id="foodList" class="space-y-3"></div>
+    </section>
+
+    <!-- ========== TAB 4: CHECKLIST & GUIDES (清單) ========== -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-5">
+      <!-- Progress Card -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base">出發及旅途清單</h2>
+            <p class="text-xs text-slate-500">剔選完成項目，或即時新增備忘</p>
+          </div>
+          <span id="checklistProgressLabel" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="checklistProgressBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Inline Add Task -->
+      <form onsubmit="addChecklistItem(event)" class="flex gap-2">
+        <input
+          id="newTaskInput"
+          type="text"
+          placeholder="新增待辦事項（例如：買 Great Ocean Road 零食）..."
+          class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-600/30 focus:border-tealbrand-600"
+          required
+        />
+        <button
+          type="submit"
+          class="min-h-[44px] px-4 bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-semibold rounded-xl shrink-0 active:scale-95 transition"
+        >
+          ＋ 加入
+        </button>
+      </form>
+
+      <!-- Checklist Items -->
+      <div id="checklistItems" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100 overflow-hidden"></div>
+
+      <!-- Quick Reference Guides -->
+      <div class="space-y-3 pt-1">
+        <h3 class="font-bold text-slate-900 text-base px-1">實用貼士 &amp; 攻略</h3>
+        <div id="guidesContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== STICKY BOTTOM TAB BAR ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] pb-safe">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5 pb-1">
+      <button onclick="switchTab('itinerary')" id="nav-itinerary" class="nav-btn min-h-[48px] flex flex-col items-center justify-center rounded-xl transition">
+        <span class="text-lg leading-none">🗓️</span>
+        <span class="text-[11px] font-semibold mt-1">行程</span>
+      </button>
+      <button onclick="switchTab('bookings')" id="nav-bookings" class="nav-btn min-h-[48px] flex flex-col items-center justify-center rounded-xl transition">
+        <span class="text-lg leading-none">🎫</span>
+        <span class="text-[11px] font-semibold mt-1">預訂</span>
+      </button>
+      <button onclick="switchTab('food')" id="nav-food" class="nav-btn min-h-[48px] flex flex-col items-center justify-center rounded-xl transition">
+        <span class="text-lg leading-none">🍷</span>
+        <span class="text-[11px] font-semibold mt-1">美食</span>
+      </button>
+      <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn min-h-[48px] flex flex-col items-center justify-center rounded-xl transition">
+        <span class="text-lg leading-none">✅</span>
+        <span class="text-[11px] font-semibold mt-1">清單</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: ADD / EDIT ACTIVITY ==================== -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="sheet-animate bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="activityModalTitle" class="font-bold text-slate-900 text-base">新增行程</h3>
+        <button onclick="closeModal('activityModal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+      <form id="activityForm" onsubmit="saveActivity(event)" class="p-5 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="actId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">日期 (可調動日數)</label>
+            <select id="actDay" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">時間 (例如 11:00)</label>
+            <input id="actTime" type="time" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">行程名稱 *</label>
+          <input id="actTitle" type="text" required placeholder="例如：Yarra Yering — Portfolio Tasting" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">類別</label>
+            <select id="actCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+              <option value="Sightseeing">📍 景點 Sightseeing</option>
+              <option value="Dining">🍽️ 餐廳 Dining</option>
+              <option value="Winery">🍷 酒莊 Winery</option>
+              <option value="Transport">🚗 交通 Transport</option>
+              <option value="Flight">✈️ 航班 Flight</option>
+              <option value="Hotel">🏨 住宿 Hotel</option>
+              <option value="Gym">🏋️ 健身 Gym</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">狀態</label>
+            <select id="actStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+              <option value="Confirmed">已確認 Confirmed</option>
+              <option value="Planned">計劃中 Planned</option>
+              <option value="Important">重點提醒 Important</option>
+              <option value="Done">已完成 Done</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">地點 / 地址</label>
+          <input id="actLocation" type="text" placeholder="例如：4 Briarty Rd, Gruyere VIC 3770" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">預訂編號 (選填)</label>
+            <input id="actRef" type="text" placeholder="例如：RVWUL2B" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">自訂 Google Maps 連結 (選填)</label>
+            <input id="actMapUrl" type="url" placeholder="留空會自動生成" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">備註 / 貼士</label>
+          <textarea id="actNotes" rows="3" placeholder="價錢、泊車、電話或注意事項..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('activityModal')" class="flex-1 min-h-[46px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl">取消</button>
+          <button type="submit" class="flex-1 min-h-[46px] bg-tealbrand-700 hover:bg-tealbrand-800 text-white font-semibold text-sm rounded-xl">儲存行程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT DAY THEME ==================== -->
+  <div id="dayMetaModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="sheet-animate bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">修改當日主題</h3>
+        <button onclick="closeModal('dayMetaModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveDayMeta(event)" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">城市 / 區域標籤</label>
+          <input id="dayMetaCity" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">當日主題 / 副標題</label>
+          <input id="dayMetaTheme" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('dayMetaModal')" class="flex-1 min-h-[44px] bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">取消</button>
+          <button type="submit" class="flex-1 min-h-[44px] bg-tealbrand-700 text-white font-semibold text-sm rounded-xl">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT BOOKING ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="sheet-animate bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="bookingModalTitle" class="font-bold text-slate-900 text-base">新增預訂</h3>
+        <button onclick="closeModal('bookingModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveBooking(event)" class="p-5 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="bkId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">預訂名稱 *</label>
+          <input id="bkTitle" type="text" required placeholder="例如：Vue de monde" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">類別</label>
+            <select id="bkCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+              <option value="Flight">✈️ 航班</option>
+              <option value="Hotel">🏨 住宿</option>
+              <option value="Transport">🚗 租車/交通</option>
+              <option value="Winery">🍷 酒莊</option>
+              <option value="Dining">🍽️ 餐飲</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">預訂編號 (Ref)</label>
+            <input id="bkRef" type="text" placeholder="例如：56672" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">日期與時間</label>
+            <input id="bkDate" type="text" placeholder="例如：Fri Dec 11 · 7:30 PM" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">費用 / 付款狀態</label>
+            <input id="bkPrice" type="text" placeholder="例如：A$760 現場付款" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">地址 / 地點</label>
+          <input id="bkLocation" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">詳細資料 / 電話</label>
+          <textarea id="bkNotes" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('bookingModal')" class="flex-1 min-h-[46px] bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">取消</button>
+          <button type="submit" class="flex-1 min-h-[46px] bg-tealbrand-700 text-white font-semibold text-sm rounded-xl">儲存預訂</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT FOOD ==================== -->
+  <div id="foodModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="sheet-animate bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="foodModalTitle" class="font-bold text-slate-900 text-base">新增餐廳 / 酒莊</h3>
+        <button onclick="closeModal('foodModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveFood(event)" class="p-5 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="fdId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">名稱 *</label>
+          <input id="fdName" type="text" required placeholder="例如：Pho A Gogo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">區域</label>
+            <select id="fdArea" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+              <option value="Yarra Valley">Yarra Valley</option>
+              <option value="Melbourne & Brunswick">Melbourne &amp; Brunswick</option>
+              <option value="South Melbourne">South Melbourne</option>
+              <option value="Sydney">Sydney</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">狀態</label>
+            <select id="fdVisited" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+              <option value="false">想去 Want to Go</option>
+              <option value="true">已去過 Visited</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">地址 / 搜尋關鍵字</label>
+          <input id="fdLocation" type="text" placeholder="例如：235 Clarendon St, South Melbourne VIC" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">必試推介 / 營業時間 / 備註</label>
+          <textarea id="fdNotes" rows="3" placeholder="例如：Sat 11:30 AM–3:00 PM, Beef Pho & Spring Rolls" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('foodModal')" class="flex-1 min-h-[46px] bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">取消</button>
+          <button type="submit" class="flex-1 min-h-[46px] bg-tealbrand-700 text-white font-semibold text-sm rounded-xl">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SYNC / BACKUP ==================== -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="sheet-animate bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">備份、同步與匯出</h3>
+        <button onclick="closeModal('syncModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- Download Updated HTML -->
+        <div class="bg-tealbrand-50 border border-tealbrand-200 rounded-2xl p-4 space-y-2">
+          <h4 class="font-bold text-tealbrand-900 text-sm">📥 下載更新版 HTML 檔案</h4>
+          <p class="text-xs text-tealbrand-800 leading-relaxed">將你而家改好嘅最新行程直接寫入 HTML 檔案，下載後可以隨時重新上傳去 GitHub Pages。</p>
+          <button onclick="downloadUpdatedHtml()" class="w-full min-h-[44px] bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-sm font-semibold rounded-xl active:scale-95 transition">
+            下載更新版 HTML
+          </button>
+        </div>
+
+        <!-- WhatsApp JSON Sync Code -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <h4 class="font-bold text-slate-900 text-sm">💬 複製 / 貼上同步碼（WhatsApp 分享用）</h4>
+          <p class="text-xs text-slate-600">複製同步碼 Send 俾另一半，對方貼上再按「匯入」就會同步到最新行程。</p>
+          <button onclick="copySyncCode()" class="w-full min-h-[42px] bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl active:scale-95 transition">
+            📋 複製最新同步碼 (JSON)
+          </button>
+          <textarea id="importSyncInput" rows="3" placeholder="喺呢度貼上對方 Send 嚟嘅同步碼..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-mono"></textarea>
+          <button onclick="importSyncCode()" class="w-full min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl active:scale-95 transition">
+            匯入同步碼
+          </button>
+        </div>
+
+        <!-- Reset -->
+        <div class="pt-1 border-t border-slate-100 flex justify-between items-center">
+          <span class="text-xs text-slate-500">想還原返原本嘅行程？</span>
+          <button onclick="confirmReset()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-2 rounded-lg hover:bg-rose-50 transition">
+            重設為預設行程
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM CONFIRMATION ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+      <div>
+        <h3 id="confirmTitle" class="font-bold text-slate-900 text-base">確認操作</h3>
+        <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal('confirmModal')" class="flex-1 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl">取消</button>
+        <button id="confirmActionBtn" class="flex-1 min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-xl">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <span class="text-emerald-400">✓</span>
+      <span id="toastText">已儲存</span>
+    </div>
+  </div>
+
+  <!-- ==================== APP SCRIPT (MODULE FOR FIREBASE + STANDALONE FALLBACK) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. DEFAULT PRE-LOADED DATA (INJECTABLE FOR HTML EXPORT)
+    // =========================================================================
+    /* __INITIAL_DATA_START__ */
+    const DEFAULT_STATE = {
+      days: [
+        {
+          date: "2026-12-04", dayNum: 1, weekday: "Fri", shortDate: "12/4", city: "HKG → SYD", theme: "出發飛往悉尼",
+          items: [
+            { id: "d1-1", time: "18:30", title: "Arrive HKG Airport Terminal 1", category: "Sightseeing", status: "Done", location: "HKG Terminal 1", mapUrl: "", ref: "", notes: "Bag drop & security clearance." },
+            { id: "d1-2", time: "21:25", title: "Cathay Pacific CX161 (HKG → SYD)", category: "Flight", status: "Done", location: "HKG Terminal 1 to SYD Terminal 1", mapUrl: "", ref: "5MCWSR", notes: "Airbus A350-900, Prem Econ Award Seat 32F, 9h 10m overnight." }
+          ]
+        },
+        {
+          date: "2026-12-05", dayNum: 2, weekday: "Sat", shortDate: "12/5", city: "Sydney", theme: "Sydney Inner-East · 市集與酒館",
+          items: [
+            { id: "d2-1", time: "09:00", title: "Morning Gym & Brunch (Zetland / Paddington)", category: "Dining", status: "Done", location: "Zetland / Paddington NSW", mapUrl: "", ref: "", notes: "Social Society / Small Talk Espresso / Little Ginger." },
+            { id: "d2-2", time: "10:30", title: "Paddington Markets", category: "Sightseeing", status: "Done", location: "395 Oxford St, Paddington NSW", mapUrl: "", ref: "", notes: "Saturday market (10 AM–4 PM)." },
+            { id: "d2-3", time: "12:30", title: "Surry Hills Coffee & Wine Bars", category: "Dining", status: "Done", location: "Crown St, Surry Hills NSW", mapUrl: "", ref: "", notes: "Innit Cafe, The Winery, Bar Conte, Bar Copains / Lokal." }
+          ]
+        },
+        {
+          date: "2026-12-06", dayNum: 3, weekday: "Sun", shortDate: "12/6", city: "Sydney", theme: "Sydney Harbour & Manly",
+          items: [
+            { id: "d3-1", time: "10:00", title: "The Rocks Market", category: "Sightseeing", status: "Done", location: "George St, The Rocks NSW", mapUrl: "", ref: "", notes: "Artisan crafts & harbour views." },
+            { id: "d3-2", time: "12:15", title: "Manly Ferry → Manly Beach & Shelly Headland Lookout", category: "Sightseeing", status: "Done", location: "Circular Quay Wharf 3 to Manly Beach", mapUrl: "", ref: "", notes: "30-min harbour ferry, walk to Shelly Beach & upper lookout." }
+          ]
+        },
+        {
+          date: "2026-12-07", dayNum: 4, weekday: "Mon", shortDate: "12/7", city: "Sydney", theme: "Taronga Zoo & Ragazzi",
+          items: [
+            { id: "d4-1", time: "09:30", title: "Taronga Zoo Sydney", category: "Sightseeing", status: "Done", location: "Bradleys Head Rd, Mosman NSW", mapUrl: "", ref: "", notes: "Capybaras near Forest Adventure Playground (~10:40 AM)." },
+            { id: "d4-2", time: "14:00", title: "Royal Botanic Garden & Opera Bar", category: "Sightseeing", status: "Done", location: "Circular Quay, Sydney NSW", mapUrl: "", ref: "", notes: "Harbour stroll & afternoon drinks." },
+            { id: "d4-3", time: "20:30", title: "Ragazzi Dinner", category: "Dining", status: "Done", location: "SE 3, 2-12 Angel Pl, Sydney NSW 2000", mapUrl: "", ref: "28971", notes: "Confirmed OpenTable, 2 guests Indoor, Optional Chef's Menu A$88pp." }
+          ]
+        },
+        {
+          date: "2026-12-08", dayNum: 5, weekday: "Tue", shortDate: "12/8", city: "Yarra Valley", theme: "SYD → MEL → ONA Coffee → Balgownie",
+          items: [
+            { id: "d5-1", time: "09:15", title: "Jetstar JQ509 (SYD → MEL)", category: "Flight", status: "Done", location: "Sydney Airport to Melbourne Airport", mapUrl: "", ref: "", notes: "Arrives MEL 10:50 AM." },
+            { id: "d5-2", time: "11:30", title: "SIXT Rental Car Pickup", category: "Transport", status: "Done", location: "Melbourne Airport (MEL)", mapUrl: "", ref: "9742074780", notes: "Midsize Sedan (Corolla Hybrid or similar), Comprehensive Protection ($0 excess), Unlimited km, Linkt auto-tolling." },
+            { id: "d5-3", time: "12:00", title: "ONA Coffee | Cafe Brunswick", category: "Dining", status: "Done", location: "22 Ovens St, Brunswick VIC 3056", mapUrl: "", ref: "", notes: "20 min drive from MEL via M2. Pistachio Cream Latte, Dirty Macadamia Latte, Okonomiyaki Waffle." },
+            { id: "d5-4", time: "15:00", title: "Check-in: Balgownie Estate Yarra Valley", category: "Hotel", status: "Done", location: "1309 Melba Hwy, Yarra Glen VIC 3775", mapUrl: "", ref: "17064208", notes: "Agoda 1781784704. Tel: +61 3 9730 0700." },
+            { id: "d5-5", time: "15:30", title: "Balgownie Wine & Chocolate Pairing", category: "Winery", status: "Done", location: "Balgownie Estate Cellar Door", mapUrl: "", ref: "17064208", notes: "2 guests, A$35pp (A$70)." },
+            { id: "d5-6", time: "19:30", title: "Dinner at Restaurant 1309 (Balgownie)", category: "Dining", status: "Done", location: "1309 Melba Hwy, Yarra Glen VIC 3775", mapUrl: "", ref: "17064208", notes: "Included 2-course dinner + glass of wine each." }
+          ]
+        },
+        {
+          date: "2026-12-09", dayNum: 6, weekday: "Wed", shortDate: "12/9", city: "Yarra Valley", theme: "Yarra Valley 酒莊品酒日",
+          items: [
+            { id: "d6-1", time: "11:00", title: "Yarra Yering — Portfolio Tasting", category: "Winery", status: "Confirmed", location: "4 Briarty Rd, Gruyere VIC 3770", mapUrl: "", ref: "RVWUL2B", notes: "1 hr seated tasting, 2 guests, A$110 paid (A$55pp). Tel: +61 3 5964 9267." },
+            { id: "d6-2", time: "12:45", title: "CHANDON Australia — Restaurant Lunch", category: "Winery", status: "Confirmed", location: "727 Maroondah Hwy, Coldstream VIC 3770", mapUrl: "", ref: "6JNY7V3XF4Z4", notes: "2-hour seating (Restaurant Indoor), 2 guests. Tel: +61 3 9738 9200." },
+            { id: "d6-3", time: "15:30", title: "Oakridge Wines — Top Rated Flight", category: "Winery", status: "Confirmed", location: "864 Maroondah Hwy, Coldstream VIC 3770", mapUrl: "", ref: "65337362", notes: "3:30–4:30 PM Cellar Door, 2 guests, A$80 paid (A$40pp). Tel: +61 3 9738 9900." },
+            { id: "d6-4", time: "19:30", title: "Dinner at Restaurant 1309 (Balgownie)", category: "Dining", status: "Confirmed", location: "1309 Melba Hwy, Yarra Glen VIC 3775", mapUrl: "", ref: "17064208", notes: "Included 2-course dinner + glass of wine each." }
+          ]
+        },
+        {
+          date: "2026-12-10", dayNum: 7, weekday: "Thu", shortDate: "12/10", city: "Melbourne", theme: "Yarra Valley → Melbourne Docklands",
+          items: [
+            { id: "d7-1", time: "10:00", title: "Checkout: Balgownie Estate", category: "Hotel", status: "Confirmed", location: "1309 Melba Hwy, Yarra Glen VIC 3775", mapUrl: "", ref: "", notes: "~1 hr scenic drive back to Melbourne Docklands." },
+            { id: "d7-2", time: "11:00", title: "Optional Stop: Yarra Valley Chocolaterie / Healesville Sanctuary / Fitzroy Coffee", category: "Sightseeing", status: "Planned", location: "Yarra Valley / Fitzroy VIC", mapUrl: "", ref: "", notes: "Relaxed detour before 3:00 PM apartment check-in." },
+            { id: "d7-3", time: "15:00", title: "Check-in: Melbourne Lifestyle Apartments", category: "Hotel", status: "Confirmed", location: "893A Collins St, Docklands VIC 3008", mapUrl: "", ref: "", notes: "Office hours 8 AM–6 PM; short-term check-in bay at Adela Lane (883–889 Collins St). Confirm 2 nights parking (Dec 10 & 11). Tel: +61 3 7038 2828 / WhatsApp +61 406 203 585." },
+            { id: "d7-4", time: "17:30", title: "Evening Chill & CBD Dinner (Free Tram)", category: "Dining", status: "Planned", location: "Melbourne CBD / Docklands", mapUrl: "", ref: "", notes: "Take Free Tram 11 or 48 right outside on Collins St ($0)." }
+          ]
+        },
+        {
+          date: "2026-12-11", dayNum: 8, weekday: "Fri", shortDate: "12/11", city: "Great Ocean Rd", theme: "大洋路十二門徒 + Vue de monde",
+          items: [
+            { id: "d8-1", time: "07:15", title: "Depart Docklands SHARP (7:00–7:30 AM)", category: "Transport", status: "Important", location: "893A Collins St, Docklands VIC 3008", mapUrl: "", ref: "", notes: "Leave before 7:30 AM! Outbound coastal route ~269 km (~3h 35m non-stop)." },
+            { id: "d8-2", time: "08:45", title: "Memorial Arch at Eastern View", category: "Sightseeing", status: "Planned", location: "Great Ocean Rd, Eastern View VIC", mapUrl: "", ref: "", notes: "Quick photo stop (5–10 min) before tour buses." },
+            { id: "d8-3", time: "09:05", title: "Split Point Lookout", category: "Sightseeing", status: "Planned", location: "Federal St, Aireys Inlet VIC", mapUrl: "", ref: "", notes: "Red-capped lighthouse & Eagle Rock cliffside photos (10–15 min)." },
+            { id: "d8-4", time: "09:45", title: "Teddy's Lookout (Lorne)", category: "Sightseeing", status: "Planned", location: "George St, Lorne VIC", mapUrl: "", ref: "", notes: "Iconic elevated shot of Great Ocean Road & St George River (15 min)." },
+            { id: "d8-5", time: "10:30", title: "Kennett River Nature Walk (Optional)", category: "Sightseeing", status: "Planned", location: "Grey River Rd, Kennett River VIC", mapUrl: "", ref: "", notes: "Quick 15-min look for wild koalas & king parrots." },
+            { id: "d8-6", time: "11:15", title: "Apollo Bay — Quick Lunch, Coffee & Fuel", category: "Dining", status: "Planned", location: "Apollo Bay VIC", mapUrl: "", ref: "", notes: "30–35 min pit stop before Otway rainforest section." },
+            { id: "d8-7", time: "13:00", title: "Gibson Steps", category: "Sightseeing", status: "Planned", location: "Great Ocean Rd, Princetown VIC", mapUrl: "", ref: "", notes: "Cliffside stairs down to sand beneath 70m cliffs (15–20 min)." },
+            { id: "d8-8", time: "13:30", title: "Twelve Apostles", category: "Sightseeing", status: "Planned", location: "Great Ocean Rd & Booringa Rd, Princetown VIC", mapUrl: "", ref: "", notes: "Main boardwalks & cliff viewpoints (30–35 min)." },
+            { id: "d8-9", time: "14:10", title: "Loch Ard Gorge → HARD TURNAROUND 14:45", category: "Sightseeing", status: "Important", location: "Loch Ard Gorge, Port Campbell VIC", mapUrl: "", ref: "", notes: "20–25 min stop. MUST leave via inland Princes Hwy (M1, ~2h 40m) by 2:45 PM latest to reach Docklands by 5:30–6:00 PM!" },
+            { id: "d8-10", time: "19:30", title: "Vue de monde Dinner", category: "Dining", status: "Confirmed", location: "525 Collins St, Level 55 Rialto, Melbourne VIC 3000", mapUrl: "", ref: "56672", notes: "Re-confirmed OpenTable. Free Tram 11/48 to Stop 3 ($0). Chef's Tasting Menu A$380pp (A$760 total due at restaurant). Optional Lui Bar pre-drink. Tel: +61 3 9691 3888." }
+          ]
+        },
+        {
+          date: "2026-12-12", dayNum: 9, weekday: "Sat", shortDate: "12/12", city: "Melbourne", theme: "還車 + South Melbourne 市集與越式河粉",
+          items: [
+            { id: "d9-1", time: "08:30", title: "Optional Morning Gym", category: "Gym", status: "Planned", location: "833 Collins St, Docklands VIC 3008", mapUrl: "", ref: "", notes: "PUSH! Fitness (2 min walk, ~A$20–25) or Doherty's Gym City (367 Flinders St, A$20 walk-in)." },
+            { id: "d9-2", time: "10:30", title: "Return SIXT Rental Car (by 11:00 AM)", category: "Transport", status: "Confirmed", location: "Shop 10, 99 Spencer St, Docklands VIC 3008", mapUrl: "", ref: "9742074780", notes: "Fill up Unleaded 91 (same-to-same fuel policy)." },
+            { id: "d9-3", time: "11:15", title: "South Melbourne Market", category: "Sightseeing", status: "Planned", location: "322-326 Coventry St, South Melbourne VIC", mapUrl: "", ref: "", notes: "Take Tram 96 from Southern Cross (tap myki). Open 8 AM–4 PM. Fresh oysters, dim sims, Agathé Patisserie croissants." },
+            { id: "d9-4", time: "12:45", title: "Pho A Gogo Lunch", category: "Dining", status: "Planned", location: "235 Clarendon St, South Melbourne VIC", mapUrl: "", ref: "", notes: "Open Sat 11:30 AM–3:00 PM. Sliced beef & beef ball pho + spring rolls." },
+            { id: "d9-5", time: "14:15", title: "Coffee & Afternoon (St Kilda or Gardens/NGV)", category: "Sightseeing", status: "Planned", location: "South Melbourne / St Kilda / Royal Botanic Gardens", mapUrl: "", ref: "", notes: "Coffee at Market Lane / ST. ALi, then Option A: Tram 96 south to Albert Park Lake & St Kilda Pier (sunset penguins) OR Option B: Royal Botanic Gardens & NGV." },
+            { id: "d9-6", time: "17:00", title: "Wine Bar & Final Night Dinner", category: "Dining", status: "Planned", location: "South Melbourne / South Wharf / CBD", mapUrl: "", ref: "", notes: "Bellota Wine Bar, Melbourne Cellar Door (Sat 2–5 PM $2 oysters), or Myrtle Wine Bar." }
+          ]
+        },
+        {
+          date: "2026-12-13", dayNum: 10, weekday: "Sun", shortDate: "12/13", city: "MEL → HKG", theme: "墨爾本返香港",
+          items: [
+            { id: "d10-1", time: "10:00", title: "Checkout: Melbourne Lifestyle Apartments", category: "Hotel", status: "Confirmed", location: "893A Collins St, Docklands VIC 3008", mapUrl: "", ref: "", notes: "Head to Melbourne Airport T2 (~30 min Uber/SkyBus)." },
+            { id: "d10-2", time: "13:00", title: "Hong Kong Airlines HX036 (MEL → HKG)", category: "Flight", status: "Confirmed", location: "MEL Terminal 2 to HKG Terminal 1", mapUrl: "", ref: "NYDPD1", notes: "Order DAHA261202012644VX92FZ. A330-300, Seats 42K & 42H, 1×23kg checked bag each, arrives HKG 19:40." }
+          ]
+        }
+      ],
+      bookings: [
+        { id: "b1", title: "Cathay Pacific CX161 (HKG → SYD)", category: "Flight", ref: "5MCWSR", date: "Fri Dec 4 · 21:25", price: "39,000 Miles + HKD 2,029", location: "HKG T1 → SYD T1", notes: "A350-900, Prem Econ Seat 32F." },
+        { id: "b2", title: "Ragazzi Dinner (Sydney)", category: "Dining", ref: "28971", date: "Mon Dec 7 · 20:30", price: "Optional Chef's Menu A$88pp", location: "SE 3, 2-12 Angel Pl, Sydney NSW 2000", notes: "OpenTable Confirmed, 2 guests Indoor." },
+        { id: "b3", title: "Jetstar JQ509 (SYD → MEL)", category: "Flight", ref: "YQLSVW", date: "Tue Dec 8 · 09:15 → 10:50", price: "Confirmed (2 pax)", location: "SYD Domestic → MEL", notes: "Ka Yue Suen & Yuet Han Yu." },
+        { id: "b4", title: "SIXT Car Rental (Extended 4 Days)", category: "Transport", ref: "9742074780", date: "Dec 8 11:30 – Dec 12 11:00", price: "A$712.16 Paid", location: "Pickup MEL → Return 99 Spencer St, Docklands", notes: "Midsize Sedan, Comprehensive Protection ($0 excess), Unlimited km, Linkt auto-tolling." },
+        { id: "b5", title: "Balgownie Estate Stay + Pairing + 2× Dinners", category: "Hotel", ref: "17064208", date: "Tue Dec 8 – Thu Dec 10", price: "Agoda 1781784704 · Pairing A$70", location: "1309 Melba Hwy, Yarra Glen VIC 3775", notes: "Wine & Choc Pairing Tue 15:30; Restaurant 1309 dinners Tue & Wed 19:30. Tel: +61 3 9730 0700." },
+        { id: "b6", title: "Yarra Yering — Portfolio Tasting", category: "Winery", ref: "RVWUL2B", date: "Wed Dec 9 · 11:00", price: "A$110 Paid (A$55pp)", location: "4 Briarty Rd, Gruyere VIC 3770", notes: "1 hr seated tasting, 2 guests. Tel: +61 3 5964 9267." },
+        { id: "b7", title: "CHANDON Australia — Restaurant Lunch", category: "Winery", ref: "6JNY7V3XF4Z4", date: "Wed Dec 9 · 12:45", price: "Pay at venue", location: "727 Maroondah Hwy, Coldstream VIC 3770", notes: "2-hr seating (Restaurant Indoor), 2 guests. Tel: +61 3 9738 9200." },
+        { id: "b8", title: "Oakridge Wines — Top Rated Flight", category: "Winery", ref: "65337362", date: "Wed Dec 9 · 15:30–16:30", price: "A$80 Paid (A$40pp)", location: "864 Maroondah Hwy, Coldstream VIC 3770", notes: "Cellar Door tasting, 2 guests. Tel: +61 3 9738 9900." },
+        { id: "b9", title: "Melbourne Lifestyle Apartments", category: "Hotel", ref: "1799651098", date: "Thu Dec 10 – Sun Dec 13", price: "Confirmed (3 nights)", location: "893A Collins St, Docklands VIC 3008", notes: "Reception 8 AM–6 PM. Adela Lane check-in bay. Tel: +61 3 7038 2828 / WhatsApp +61 406 203 585." },
+        { id: "b10", title: "Vue de monde Dinner", category: "Dining", ref: "56672", date: "Fri Dec 11 · 19:30", price: "A$760 due at venue (A$380pp)", location: "525 Collins St, Level 55 Rialto, Melbourne VIC 3000", notes: "Re-confirmed OpenTable. Free Tram 11/48 to Stop 3. Tel: +61 3 9691 3888." },
+        { id: "b11", title: "Hong Kong Airlines HX036 (MEL → HKG)", category: "Flight", ref: "NYDPD1", date: "Sun Dec 13 · 13:00 → 19:40", price: "HKD 10,456 Paid", location: "MEL T2 → HKG T1", notes: "Order DAHA261202012644VX92FZ. A330-300, Seats 42K & 42H, 23kg bag each." }
+      ],
+      food: [
+        { id: "f1", name: "Yarra Yering", area: "Yarra Valley", visited: false, location: "4 Briarty Rd, Gruyere VIC 3770", notes: "Confirmed Wed Dec 9 11:00 AM · Dry Red No. 1 & 2." },
+        { id: "f2", name: "CHANDON Australia", area: "Yarra Valley", visited: false, location: "727 Maroondah Hwy, Coldstream VIC 3770", notes: "Confirmed Wed Dec 9 12:45 PM · Sparkling & Lunch." },
+        { id: "f3", name: "Oakridge Wines", area: "Yarra Valley", visited: false, location: "864 Maroondah Hwy, Coldstream VIC 3770", notes: "Confirmed Wed Dec 9 3:30 PM · 864 Chardonnay & Pinot Noir." },
+        { id: "f4", name: "Balgownie Estate / Restaurant 1309", area: "Yarra Valley", visited: true, location: "1309 Melba Hwy, Yarra Glen VIC 3775", notes: "Confirmed Tue & Wed 7:30 PM · Included 2-course dinner." },
+        { id: "f5", name: "ONA Coffee Brunswick", area: "Melbourne & Brunswick", visited: true, location: "22 Ovens St, Brunswick VIC 3056", notes: "Pistachio Cream Latte, Raspberry Candy, Okonomiyaki Waffle." },
+        { id: "f6", name: "Vue de monde", area: "Melbourne & Brunswick", visited: false, location: "525 Collins St, Level 55 Rialto, Melbourne VIC 3000", notes: "Confirmed Fri Dec 11 7:30 PM · Chef's Tasting Menu." },
+        { id: "f7", name: "South Melbourne Market", area: "South Melbourne", visited: false, location: "322-326 Coventry St, South Melbourne VIC", notes: "Oysters, Dim Sims, Agathé Patisserie croissants (Sat 8 AM–4 PM)." },
+        { id: "f8", name: "Pho A Gogo", area: "South Melbourne", visited: false, location: "235 Clarendon St, South Melbourne VIC", notes: "Sat 11:30 AM–3:00 PM · Sliced Beef & Beef Ball Pho + Spring Rolls." },
+        { id: "f9", name: "Market Lane Coffee / ST. ALi", area: "South Melbourne", visited: false, location: "South Melbourne VIC", notes: "Specialty coffee right around South Melbourne Market." },
+        { id: "f10", name: "Bellota Wine Bar", area: "South Melbourne", visited: false, location: "181 Bank St, South Melbourne VIC", notes: "Wine bar attached to Prince Wine Store (Sat 12 PM–11 PM)." },
+        { id: "f11", name: "Melbourne Cellar Door", area: "Melbourne & Brunswick", visited: false, location: "25 Dukes Walk, South Wharf VIC", notes: "South Wharf · Sat 2–5 PM $2 oysters & gin tastings." },
+        { id: "f12", name: "Myrtle Wine Bar", area: "Melbourne & Brunswick", visited: false, location: "Warburton Ln, Melbourne VIC 3000", notes: "CBD hidden laneway · All-Australian wine list." }
+      ],
+      checklist: [
+        { id: "c1", text: "Confirm Melbourne Lifestyle Apartments parking for 2 nights (Dec 10 & Dec 11) — +61 3 7038 2828 / WhatsApp +61 406 203 585", done: false },
+        { id: "c2", text: "Arrange Wed Dec 9 Yarra Valley driver/transport (Balgownie → Yarra Yering → CHANDON → Oakridge → Balgownie)", done: false },
+        { id: "c3", text: "Download EasyPark App for Melbourne street parking", done: false },
+        { id: "c4", text: "Refuel SIXT car (Unleaded 91) before Sat Dec 12 11:00 AM return at 99 Spencer St", done: false },
+        { id: "c5", text: "Online check-in for HX036 (opens ~24–48h before Sun Dec 13 13:00)", done: false },
+        { id: "c6", text: "Re-confirm Vue de monde Fri Dec 11 7:30 PM", done: true },
+        { id: "c7", text: "Book Hong Kong Airlines HX036 return flight", done: true },
+        { id: "c8", text: "Confirm Balgownie dinners & Yarra Valley wineries", done: true }
+      ]
+    };
+    /* __INITIAL_DATA_END__ */
+
+    const GUIDES_DATA = [
+      {
+        id: "g-parking",
+        title: "🚗 Melbourne 泊車攻略",
+        bullets: [
+          "<strong>Docklands 24 小時後備車場：</strong>Secure Parking 700 Collins St、Care Park 55 Merchant St、The District Docklands（每日上限 A$20，最抵泊）。",
+          "<strong>街邊錶位：</strong>必裝 <strong>EasyPark App</strong>，喺 City of Melbourne 享有 <strong>15 分鐘免費短泊</strong>。",
+          "<strong>路牌規則：</strong>睇實 <strong>1P / 2P</strong> 限時同箭嘴方向；紅底「C」<strong>Clearway</strong> 繁忙時間泊低會即時被拖車。",
+          "<strong>Hook Turn：</strong>CBD 電車路口見「Right Turn From Left Only」要靠最左線等轉燈先右轉。",
+          "<strong>收費高速：</strong>SIXT 自動經 Linkt 扣信用卡，有行收費路嗰日收路費 + <strong>A$3.30/日</strong> 行政費。"
+        ]
+      },
+      {
+        id: "g-tram",
+        title: "🚋 Free Tram Zone 指南",
+        bullets: [
+          "<strong>免費範圍（$0）：</strong>Docklands ↔ CBD ↔ Queen Victoria Market 全程免費，上落車<strong>千祈唔好拍 myki</strong>。",
+          "<strong>去 Vue de monde：</strong>喺 893A Collins St 門口搭 <strong>Tram 11 或 48</strong> 直去 Stop 3（William St / Collins St），全程免費。",
+          "<strong>出區要拍卡：</strong>過咗 Yarra River 去 Southbank、South Melbourne Market（Tram 96）或 St Kilda 就要拍 myki。"
+        ]
+      },
+      {
+        id: "g-gym",
+        title: "🏋️ 附近 Gym Day Pass",
+        bullets: [
+          "<strong>PUSH! Fitness Docklands</strong>（833 Collins St，行 2 分鐘）：約 A$20–25，星期六 staffed hours 約 8 AM–4 PM。",
+          "<strong>Doherty's Gym City</strong>（367 Flinders St，Free Tram 直達）：<strong>A$20 Walk-in</strong>，唔使填表無 Hard Sell。",
+          "<strong>Virgin Active</strong>（567 Collins St，Tram 11/48 免費直達）：A$40，包 25m 泳池、桑拿同凍水池。",
+          "<strong>Goodlife South Melbourne</strong>（111 Cecil St，近 South Melbourne Market）：A$30。"
+        ]
+      }
+    ];
+
+    const CATEGORY_META = {
+      Sightseeing: { icon: "📍", label: "景點" },
+      Dining:      { icon: "🍽️", label: "餐廳" },
+      Winery:      { icon: "🍷", label: "酒莊" },
+      Transport:   { icon: "🚗", label: "交通" },
+      Flight:      { icon: "✈️", label: "航班" },
+      Hotel:       { icon: "🏨", label: "住宿" },
+      Gym:         { icon: "🏋️", label: "健身" }
+    };
+
+    const STATUS_META = {
+      Confirmed: { label: "已確認", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      Planned:   { label: "計劃中", cls: "bg-tealbrand-50 text-tealbrand-700 border-tealbrand-200" },
+      Important: { label: "重點提醒", cls: "bg-amber-50 text-amber-700 border-amber-300 font-bold" },
+      Done:      { label: "已完成", cls: "bg-slate-100 text-slate-500 border-slate-200" }
+    };
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (FIREBASE FIRESTORE + LOCALSTORAGE FALLBACK)
+    // =========================================================================
+    const LOCAL_STORAGE_KEY = "aus_2026_live_editor_state_v1";
+    let appState = clone(DEFAULT_STATE);
+    let activeTab = "itinerary";
+    let selectedDate = getInitialSelectedDate();
+    let bookingFilter = "All";
+    let foodAreaFilter = "All";
+    let openGuides = { "g-parking": true };
+    let pendingConfirmFn = null;
+
+    // Firebase runtime refs
+    let db = null;
+    let currentUser = null;
+    let stateDocRef = null;
+    let useCloud = false;
+    let isRemoteUpdate = false;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function getInitialSelectedDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const todayStr = `${y}-${m}-${d}`;
+      if (DEFAULT_STATE.days.some(day => day.date === todayStr)) {
+        return todayStr;
+      }
+      return "2026-12-09"; // Default Day 6 (Wed Dec 9, Yarra Valley)
+    }
+
+    function setSaveStatus(text, isCloudOk = true) {
+      const txt = document.getElementById("saveStatusText");
+      const dot = document.getElementById("saveStatusDot");
+      if (txt) txt.textContent = text;
+      if (dot) {
+        dot.className = isCloudOk
+          ? "w-1.5 h-1.5 rounded-full bg-emerald-300"
+          : "w-1.5 h-1.5 rounded-full bg-amber-300";
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.days)) {
+            appState = parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    async function persistState(toastMsg = null) {
+      // Always mirror to localStorage for instant offline resilience
+      try {
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+
+      if (useCloud && stateDocRef && currentUser && !isRemoteUpdate) {
+        setSaveStatus("儲存中...", true);
+        try {
+          await setDoc(stateDocRef, {
+            payload: JSON.stringify(appState),
+            updatedAt: Date.now()
+          });
+          setSaveStatus("已儲存 ✓", true);
+          setTimeout(() => setSaveStatus("已同步至雲端", true), 1800);
+        } catch (err) {
+          console.error("Firestore save error:", err);
+          setSaveStatus("已儲存在本機", false);
+        }
+      } else {
+        setSaveStatus("已儲存 ✓", false);
+        setTimeout(() => setSaveStatus(useCloud ? "已同步至雲端" : "已儲存在本機", useCloud), 1500);
+      }
+
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    async function initPersistence() {
+      loadLocalState();
+      renderAll();
+
+      const hasFirebaseConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+      if (!hasFirebaseConfig) {
+        useCloud = false;
+        setSaveStatus("已儲存在本機", false);
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== "undefined" ? __app_id : "australia-2026-itin";
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          setSaveStatus("已儲存在本機", false);
+          return;
+        }
+
+        useCloud = true;
+        stateDocRef = doc(db, "artifacts", appId, "public", "data", "trip_itinerary", "australia_2026");
+
+        onSnapshot(
+          stateDocRef,
+          (snap) => {
+            if (snap.exists() && snap.data().payload) {
+              try {
+                const remote = JSON.parse(snap.data().payload);
+                if (remote && Array.isArray(remote.days)) {
+                  isRemoteUpdate = true;
+                  appState = remote;
+                  try { window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+                  renderAll();
+                  isRemoteUpdate = false;
+                }
+              } catch (e) {}
+            } else {
+              // Seed cloud with initial state on first run
+              persistState();
+            }
+            setSaveStatus("已同步至雲端", true);
+          },
+          (err) => {
+            console.error("Firestore snapshot error:", err);
+            useCloud = false;
+            setSaveStatus("已儲存在本機", false);
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init fallback:", err);
+        useCloud = false;
+        setSaveStatus("已儲存在本機", false);
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & RENDERING
+    // =========================================================================
+    window.switchTab = function(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+
+      const dayBar = document.getElementById("daySelectorBar");
+      if (tab === "itinerary") dayBar.classList.remove("hidden");
+      else dayBar.classList.add("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.id === `nav-${tab}`;
+        btn.className = active
+          ? "nav-btn min-h-[48px] flex flex-col items-center justify-center rounded-xl transition bg-tealbrand-50 text-tealbrand-700"
+          : "nav-btn min-h-[48px] flex flex-col items-center justify-center rounded-xl transition text-slate-400 hover:text-slate-600";
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function renderAll() {
+      renderDaySelector();
+      renderItinerary();
+      renderBookings();
+      renderFood();
+      renderChecklist();
+      renderGuides();
+    }
+
+    // --- ITINERARY ---
+    window.selectDay = function(dateStr) {
+      selectedDate = dateStr;
+      renderDaySelector();
+      renderItinerary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function renderDaySelector() {
+      const bar = document.getElementById("daySelectorBar");
+      bar.innerHTML = appState.days.map(d => {
+        const active = d.date === selectedDate;
+        return `
+          <button
+            onclick="selectDay('${d.date}')"
+            class="shrink-0 min-w-[74px] px-2.5 py-1.5 rounded-xl text-center transition active:scale-95 ${
+              active
+                ? "bg-white text-tealbrand-800 shadow-sm"
+                : "bg-white/10 text-tealbrand-50 hover:bg-white/20"
+            }"
+          >
+            <div class="text-[10px] font-bold uppercase opacity-80 leading-none">D${d.dayNum} · ${d.weekday}</div>
+            <div class="text-xs font-bold mt-0.5 leading-tight">${d.shortDate}</div>
+            <div class="text-[10px] truncate max-w-[68px] opacity-85 mt-0.5">${escapeHtml(d.city)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderItinerary() {
+      const day = appState.days.find(d => d.date === selectedDate) || appState.days[0];
+      const headerEl = document.getElementById("itineraryDayHeader");
+      headerEl.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-tealbrand-700 bg-tealbrand-50 px-2.5 py-0.5 rounded-full">Day ${day.dayNum} · ${day.weekday}, ${day.shortDate}</span>
+              <span class="text-xs font-semibold text-slate-500">${escapeHtml(day.city)}</span>
+            </div>
+            <h2 class="font-bold text-slate-900 text-base sm:text-lg mt-1.5 leading-snug">${escapeHtml(day.theme)}</h2>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openDayMetaModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm" title="修改當日主題">✏️</button>
+            <button onclick="openActivityModal(null)" class="min-h-[36px] px-3 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-semibold">＋ 新增</button>
+          </div>
+        </div>
+      `;
+
+      const listEl = document.getElementById("itineraryItemsList");
+      if (!day.items.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 border border-dashed border-slate-300 text-center text-sm text-slate-400">
+            呢一日暫時未有行程，按下面「＋ 新增行程」加入啦！
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = day.items.map((item, idx) => {
+        const cat = CATEGORY_META[item.category] || CATEGORY_META.Sightseeing;
+        const st = STATUS_META[item.status] || STATUS_META.Planned;
+        const isDone = item.status === "Done";
+        const isImportant = item.status === "Important";
+        const mapHref = item.mapUrl && item.mapUrl.trim()
+          ? item.mapUrl.trim()
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location || item.title)}`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border ${isImportant ? "border-amber-400 ring-1 ring-amber-200" : "border-slate-200/80"} shadow-sm transition ${isDone ? "opacity-75" : ""}">
+            <!-- Top row: Checkbox + Time + Category + Status -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button
+                  onclick="toggleActivityDone('${day.date}', '${item.id}')"
+                  class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${isDone ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300 hover:border-tealbrand-600"}"
+                  aria-label="標記完成"
+                >
+                  ${isDone ? "✓" : ""}
+                </button>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isImportant ? "bg-amber-500 text-white" : "bg-tealbrand-50 text-tealbrand-800"}">${escapeHtml(item.time)}</span>
+                <span class="text-xs font-medium text-slate-500 truncate">${cat.icon} ${cat.label}</span>
+              </div>
+              <span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${st.cls}">${st.label}</span>
+            </div>
+
+            <!-- Title & Location -->
+            <div class="mt-2.5">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug ${isDone ? "line-through text-slate-500" : ""}">${escapeHtml(item.title)}</h3>
+              ${item.location ? `<p class="text-xs text-slate-500 mt-1">📍 ${escapeHtml(item.location)}</p>` : ""}
+            </div>
+
+            <!-- Notes -->
+            ${item.notes ? `<p class="mt-2.5 text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-2.5 leading-relaxed">${escapeHtml(item.notes)}</p>` : ""}
+
+            <!-- Action Bar -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1">
+                  🗺️ Maps
+                </a>
+                ${item.ref ? `
+                  <button onclick="copyText('${escapeJs(item.ref)}', '已複製編號：${escapeJs(item.ref)}')" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-semibold inline-flex items-center gap-1 active:scale-95">
+                    📋 ${escapeHtml(item.ref)}
+                  </button>
+                ` : ""}
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button onclick="moveActivity('${day.date}', ${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-600 text-xs font-bold" title="上移">↑</button>
+                <button onclick="moveActivity('${day.date}', ${idx}, 1)" ${idx === day.items.length - 1 ? "disabled" : ""} class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-600 text-xs font-bold" title="下移">↓</button>
+                <button onclick="openActivityModal('${item.id}')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-tealbrand-50 text-slate-700 text-xs" title="編輯">✏️</button>
+                <button onclick="confirmDeleteActivity('${day.date}', '${item.id}', '${escapeJs(item.title)}')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rose-50 text-rose-600 text-xs" title="刪除">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.toggleActivityDone = function(dateStr, itemId) {
+      const day = appState.days.find(d => d.date === dateStr);
+      if (!day) return;
+      const item = day.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.status = item.status === "Done" ? "Planned" : "Done";
+      renderItinerary();
+      persistState(item.status === "Done" ? "已標記為完成" : "已重設為計劃中");
+    };
+
+    window.moveActivity = function(dateStr, index, delta) {
+      const day = appState.days.find(d => d.date === dateStr);
+      if (!day) return;
+      const target = index + delta;
+      if (target < 0 || target >= day.items.length) return;
+      const [moved] = day.items.splice(index, 1);
+      day.items.splice(target, 0, moved);
+      renderItinerary();
+      persistState("已更新排序");
+    };
+
+    window.openActivityModal = function(itemId) {
+      const daySelect = document.getElementById("actDay");
+      daySelect.innerHTML = appState.days.map(d =>
+        `<option value="${d.date}">Day ${d.dayNum} (${d.shortDate} ${d.weekday}) · ${escapeHtml(d.city)}</option>`
+      ).join("");
+
+      if (itemId) {
+        const day = appState.days.find(d => d.date === selectedDate);
+        const item = day ? day.items.find(i => i.id === itemId) : null;
+        if (!item) return;
+        document.getElementById("activityModalTitle").textContent = "編輯行程";
+        document.getElementById("actId").value = item.id;
+        daySelect.value = selectedDate;
+        document.getElementById("actTime").value = item.time || "10:00";
+        document.getElementById("actTitle").value = item.title || "";
+        document.getElementById("actCategory").value = item.category || "Sightseeing";
+        document.getElementById("actStatus").value = item.status || "Planned";
+        document.getElementById("actLocation").value = item.location || "";
+        document.getElementById("actRef").value = item.ref || "";
+        document.getElementById("actMapUrl").value = item.mapUrl || "";
+        document.getElementById("actNotes").value = item.notes || "";
+      } else {
+        document.getElementById("activityModalTitle").textContent = "新增行程";
+        document.getElementById("actId").value = "";
+        daySelect.value = selectedDate;
+        document.getElementById("actTime").value = "12:00";
+        document.getElementById("actTitle").value = "";
+        document.getElementById("actCategory").value = "Sightseeing";
+        document.getElementById("actStatus").value = "Planned";
+        document.getElementById("actLocation").value = "";
+        document.getElementById("actRef").value = "";
+        document.getElementById("actMapUrl").value = "";
+        document.getElementById("actNotes").value = "";
+      }
+      openModal("activityModal");
+    };
+
+    window.saveActivity = function(e) {
+      e.preventDefault();
+      const id = document.getElementById("actId").value;
+      const targetDate = document.getElementById("actDay").value;
+      const payload = {
+        id: id || "act-" + Date.now(),
+        time: document.getElementById("actTime").value,
+        title: document.getElementById("actTitle").value.trim(),
+        category: document.getElementById("actCategory").value,
+        status: document.getElementById("actStatus").value,
+        location: document.getElementById("actLocation").value.trim(),
+        ref: document.getElementById("actRef").value.trim(),
+        mapUrl: document.getElementById("actMapUrl").value.trim(),
+        notes: document.getElementById("actNotes").value.trim()
+      };
+
+      // If editing, remove from previous day first (supports moving across days)
+      if (id) {
+        appState.days.forEach(d => {
+          d.items = d.items.filter(i => i.id !== id);
+        });
+      }
+
+      const destDay = appState.days.find(d => d.date === targetDate);
+      if (destDay) {
+        destDay.items.push(payload);
+        destDay.items.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      }
+
+      selectedDate = targetDate;
+      closeModal("activityModal");
+      renderDaySelector();
+      renderItinerary();
+      persistState(id ? "已更新行程" : "已新增行程");
+    };
+
+    window.confirmDeleteActivity = function(dateStr, itemId, title) {
+      openConfirmModal("刪除行程", `確定要刪除「${title}」？`, () => {
+        const day = appState.days.find(d => d.date === dateStr);
+        if (day) {
+          day.items = day.items.filter(i => i.id !== itemId);
+          renderItinerary();
+          persistState("已刪除行程");
+        }
+      });
+    };
+
+    window.openDayMetaModal = function() {
+      const day = appState.days.find(d => d.date === selectedDate);
+      if (!day) return;
+      document.getElementById("dayMetaCity").value = day.city;
+      document.getElementById("dayMetaTheme").value = day.theme;
+      openModal("dayMetaModal");
+    };
+
+    window.saveDayMeta = function(e) {
+      e.preventDefault();
+      const day = appState.days.find(d => d.date === selectedDate);
+      if (!day) return;
+      day.city = document.getElementById("dayMetaCity").value.trim();
+      day.theme = document.getElementById("dayMetaTheme").value.trim();
+      closeModal("dayMetaModal");
+      renderDaySelector();
+      renderItinerary();
+      persistState("已更新當日主題");
+    };
+
+    // --- BOOKINGS ---
+    window.setBookingFilter = function(cat) {
+      bookingFilter = cat;
+      renderBookings();
+    };
+
+    window.renderBookings = function() {
+      const cats = [
+        { key: "All", label: "全部" },
+        { key: "Flight", label: "✈️ 航班" },
+        { key: "Hotel", label: "🏨 住宿" },
+        { key: "Transport", label: "🚗 租車" },
+        { key: "Winery", label: "🍷 酒莊" },
+        { key: "Dining", label: "🍽️ 餐飲" }
+      ];
+      document.getElementById("bookingFilterBar").innerHTML = cats.map(c => `
+        <button onclick="setBookingFilter('${c.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+          bookingFilter === c.key ? "bg-tealbrand-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+        }">${c.label}</button>
+      `).join("");
+
+      const q = (document.getElementById("bookingSearchInput")?.value || "").toLowerCase().trim();
+      const filtered = appState.bookings.filter(b => {
+        const catOk = bookingFilter === "All" || b.category === bookingFilter;
+        const qOk = !q || `${b.title} ${b.ref} ${b.location} ${b.notes}`.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const listEl = document.getElementById("bookingsList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200">搵唔到相關預訂紀錄</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(b => {
+        const cat = CATEGORY_META[b.category] || { icon: "🎫", label: "預訂" };
+        const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.location || b.title)}`;
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-semibold text-tealbrand-700 bg-tealbrand-50 px-2 py-0.5 rounded-full">${cat.icon} ${cat.label}</span>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-1">${escapeHtml(b.title)}</h3>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button onclick="openBookingModal('${b.id}')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-tealbrand-50 text-xs">✏️</button>
+                <button onclick="confirmDeleteBooking('${b.id}', '${escapeJs(b.title)}')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rose-50 text-rose-600 text-xs">🗑️</button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600 space-y-0.5">
+              ${b.date ? `<p class="font-semibold text-slate-800">🗓️ ${escapeHtml(b.date)}</p>` : ""}
+              ${b.price ? `<p class="font-semibold text-amber-700">💰 ${escapeHtml(b.price)}</p>` : ""}
+              ${b.location ? `<p>📍 ${escapeHtml(b.location)}</p>` : ""}
+            </div>
+            ${b.notes ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100 leading-relaxed">${escapeHtml(b.notes)}</p>` : ""}
+            <div class="pt-1 flex flex-wrap gap-2">
+              ${b.ref ? `
+                <button onclick="copyText('${escapeJs(b.ref)}', '已複製編號：${escapeJs(b.ref)}')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-xs font-semibold active:scale-95">
+                  📋 複製編號：${escapeHtml(b.ref)}
+                </button>
+              ` : ""}
+              <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center">
+                🗺️ Google Maps
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.openBookingModal = function(id) {
+      if (id) {
+        const b = appState.bookings.find(x => x.id === id);
+        if (!b) return;
+        document.getElementById("bookingModalTitle").textContent = "編輯預訂";
+        document.getElementById("bkId").value = b.id;
+        document.getElementById("bkTitle").value = b.title || "";
+        document.getElementById("bkCategory").value = b.category || "Dining";
+        document.getElementById("bkRef").value = b.ref || "";
+        document.getElementById("bkDate").value = b.date || "";
+        document.getElementById("bkPrice").value = b.price || "";
+        document.getElementById("bkLocation").value = b.location || "";
+        document.getElementById("bkNotes").value = b.notes || "";
+      } else {
+        document.getElementById("bookingModalTitle").textContent = "新增預訂";
+        document.getElementById("bkId").value = "";
+        document.getElementById("bkTitle").value = "";
+        document.getElementById("bkCategory").value = "Dining";
+        document.getElementById("bkRef").value = "";
+        document.getElementById("bkDate").value = "";
+        document.getElementById("bkPrice").value = "";
+        document.getElementById("bkLocation").value = "";
+        document.getElementById("bkNotes").value = "";
+      }
+      openModal("bookingModal");
+    };
+
+    window.saveBooking = function(e) {
+      e.preventDefault();
+      const id = document.getElementById("bkId").value;
+      const item = {
+        id: id || "bk-" + Date.now(),
+        title: document.getElementById("bkTitle").value.trim(),
+        category: document.getElementById("bkCategory").value,
+        ref: document.getElementById("bkRef").value.trim(),
+        date: document.getElementById("bkDate").value.trim(),
+        price: document.getElementById("bkPrice").value.trim(),
+        location: document.getElementById("bkLocation").value.trim(),
+        notes: document.getElementById("bkNotes").value.trim()
+      };
+      if (id) {
+        appState.bookings = appState.bookings.map(b => b.id === id ? item : b);
+      } else {
+        appState.bookings.unshift(item);
+      }
+      closeModal("bookingModal");
+      renderBookings();
+      persistState(id ? "已更新預訂" : "已新增預訂");
+    };
+
+    window.confirmDeleteBooking = function(id, title) {
+      openConfirmModal("刪除預訂", `確定要刪除「${title}」？`, () => {
+        appState.bookings = appState.bookings.filter(b => b.id !== id);
+        renderBookings();
+        persistState("已刪除預訂");
+      });
+    };
+
+    // --- FOOD & WINE ---
+    window.setFoodArea = function(area) {
+      foodAreaFilter = area;
+      renderFood();
+    };
+
+    function renderFood() {
+      const areas = ["All", "Yarra Valley", "Melbourne & Brunswick", "South Melbourne", "Sydney"];
+      document.getElementById("foodAreaFilterBar").innerHTML = areas.map(a => `
+        <button onclick="setFoodArea('${a}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+          foodAreaFilter === a ? "bg-tealbrand-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+        }">${a === "All" ? "全部" : a}</button>
+      `).join("");
+
+      const filtered = appState.food.filter(f => foodAreaFilter === "All" || f.area === foodAreaFilter);
+      const listEl = document.getElementById("foodList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200">此區域未有餐廳紀錄</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(f => {
+        const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.location || f.name)}`;
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(f.area)}</span>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-0.5">${escapeHtml(f.name)}</h3>
+              </div>
+              <button
+                onclick="toggleFoodVisited('${f.id}')"
+                class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border transition active:scale-95 ${
+                  f.visited
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200"
+                }"
+              >
+                ${f.visited ? "✓ 已去過" : "☆ 想去"}
+              </button>
+            </div>
+            ${f.notes ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(f.notes)}</p>` : ""}
+            <div class="pt-1 border-t border-slate-100 flex items-center justify-between">
+              <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center">
+                🗺️ Google Maps
+              </a>
+              <div class="flex gap-1">
+                <button onclick="openFoodModal('${f.id}')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-tealbrand-50 text-xs">✏️</button>
+                <button onclick="confirmDeleteFood('${f.id}', '${escapeJs(f.name)}')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-rose-50 text-rose-600 text-xs">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.toggleFoodVisited = function(id) {
+      const f = appState.food.find(x => x.id === id);
+      if (!f) return;
+      f.visited = !f.visited;
+      renderFood();
+      persistState(f.visited ? "已標記為已去過" : "已標記為想去");
+    };
+
+    window.openFoodModal = function(id) {
+      if (id) {
+        const f = appState.food.find(x => x.id === id);
+        if (!f) return;
+        document.getElementById("foodModalTitle").textContent = "編輯餐廳 / 酒莊";
+        document.getElementById("fdId").value = f.id;
+        document.getElementById("fdName").value = f.name || "";
+        document.getElementById("fdArea").value = f.area || "Melbourne & Brunswick";
+        document.getElementById("fdVisited").value = String(!!f.visited);
+        document.getElementById("fdLocation").value = f.location || "";
+        document.getElementById("fdNotes").value = f.notes || "";
+      } else {
+        document.getElementById("foodModalTitle").textContent = "新增餐廳 / 酒莊";
+        document.getElementById("fdId").value = "";
+        document.getElementById("fdName").value = "";
+        document.getElementById("fdArea").value = foodAreaFilter === "All" ? "Melbourne & Brunswick" : foodAreaFilter;
+        document.getElementById("fdVisited").value = "false";
+        document.getElementById("fdLocation").value = "";
+        document.getElementById("fdNotes").value = "";
+      }
+      openModal("foodModal");
+    };
+
+    window.saveFood = function(e) {
+      e.preventDefault();
+      const id = document.getElementById("fdId").value;
+      const item = {
+        id: id || "fd-" + Date.now(),
+        name: document.getElementById("fdName").value.trim(),
+        area: document.getElementById("fdArea").value,
+        visited: document.getElementById("fdVisited").value === "true",
+        location: document.getElementById("fdLocation").value.trim(),
+        notes: document.getElementById("fdNotes").value.trim()
+      };
+      if (id) {
+        appState.food = appState.food.map(f => f.id === id ? item : f);
+      } else {
+        appState.food.unshift(item);
+      }
+      closeModal("foodModal");
+      renderFood();
+      persistState(id ? "已更新餐廳" : "已新增餐廳");
+    };
+
+    window.confirmDeleteFood = function(id, name) {
+      openConfirmModal("刪除餐廳", `確定要刪除「${name}」？`, () => {
+        appState.food = appState.food.filter(f => f.id !== id);
+        renderFood();
+        persistState("已刪除餐廳");
+      });
+    };
+
+    // --- CHECKLIST & GUIDES ---
+    function renderChecklist() {
+      const total = appState.checklist.length;
+      const done = appState.checklist.filter(c => c.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("checklistProgressLabel").textContent = `${done}/${total} (${pct}%)`;
+      document.getElementById("checklistProgressBar").style.width = `${pct}%`;
+
+      const container = document.getElementById("checklistItems");
+      container.innerHTML = appState.checklist.map(c => `
+        <div class="p-3.5 flex items-start gap-3">
+          <input
+            type="checkbox"
+            ${c.done ? "checked" : ""}
+            onchange="toggleChecklist('${c.id}')"
+            class="mt-0.5 w-5 h-5 rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-600 shrink-0 cursor-pointer"
+          />
+          <span onclick="toggleChecklist('${c.id}')" class="flex-1 text-sm leading-snug cursor-pointer ${c.done ? "line-through text-slate-400" : "text-slate-800"}">
+            ${escapeHtml(c.text)}
+          </span>
+          <button onclick="deleteChecklist('${c.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs shrink-0">✕</button>
+        </div>
+      `).join("");
+    }
+
+    window.addChecklistItem = function(e) {
+      e.preventDefault();
+      const input = document.getElementById("newTaskInput");
+      const text = input.value.trim();
+      if (!text) return;
+      appState.checklist.unshift({ id: "c-" + Date.now(), text, done: false });
+      input.value = "";
+      renderChecklist();
+      persistState("已新增待辦事項");
+    };
+
+    window.toggleChecklist = function(id) {
+      const item = appState.checklist.find(c => c.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      renderChecklist();
+      persistState();
+    };
+
+    window.deleteChecklist = function(id) {
+      appState.checklist = appState.checklist.filter(c => c.id !== id);
+      renderChecklist();
+      persistState("已刪除項目");
+    };
+
+    window.toggleGuide = function(id) {
+      openGuides[id] = !openGuides[id];
+      renderGuides();
+    };
+
+    function renderGuides() {
+      document.getElementById("guidesContainer").innerHTML = GUIDES_DATA.map(g => {
+        const isOpen = !!openGuides[g.id];
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <button onclick="toggleGuide('${g.id}')" class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition">
+              <span class="font-bold text-sm text-slate-900">${g.title}</span>
+              <span class="text-slate-400 text-xs">${isOpen ? "▾" : "▸"}</span>
+            </button>
+            ${isOpen ? `
+              <ul class="px-4 pb-4 pt-1 space-y-2 text-xs text-slate-600 border-t border-slate-100">
+                ${g.bullets.map(b => `<li class="flex items-start gap-2 leading-relaxed"><span class="text-tealbrand-600 mt-0.5">•</span><span>${b}</span></li>`).join("")}
+              </ul>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. SYNC, EXPORT HTML & RESET
+    // =========================================================================
+    window.openSyncModal = function() {
+      document.getElementById("importSyncInput").value = "";
+      openModal("syncModal");
+    };
+
+    window.copySyncCode = function() {
+      copyText(JSON.stringify(appState), "已複製同步碼，可直接貼去 WhatsApp！");
+    };
+
+    window.importSyncCode = function() {
+      const raw = document.getElementById("importSyncInput").value.trim();
+      if (!raw) {
+        showToast("請先貼上同步碼");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.days)) throw new Error("Invalid format");
+        appState = parsed;
+        closeModal("syncModal");
+        renderAll();
+        persistState("已成功匯入同步碼！");
+      } catch (e) {
+        showToast("同步碼格式不正確，請重新複製");
+      }
+    };
+
+    window.downloadUpdatedHtml = function() {
+      try {
+        const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const markerRegex = /\/\* __INITIAL_DATA_START__ \*\/[\s\S]*?\/\* __INITIAL_DATA_END__ \*\//;
+        const replacement = `/* __INITIAL_DATA_START__ */\n    const DEFAULT_STATE = ${JSON.stringify(appState, null, 2)};\n    /* __INITIAL_DATA_END__ */`;
+        const updatedHtml = docHtml.replace(markerRegex, replacement);
+
+        const blob = new Blob([updatedHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Australia_2026_Trip_Itinerary.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("已下載更新版 HTML！");
+      } catch (e) {
+        showToast("下載失敗，請嘗試複製同步碼");
+      }
+    };
+
+    window.confirmReset = function() {
+      openConfirmModal("重設行程", "確定要重設為原本預設行程？你所做嘅修改將會被清除。", () => {
+        appState = clone(DEFAULT_STATE);
+        closeModal("syncModal");
+        renderAll();
+        persistState("已重設為預設行程");
+      });
+    };
+
+    // =========================================================================
+    // 5. MODAL, CLIPBOARD & ESCAPE HELPERS
+    // =========================================================================
+    window.openModal = function(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    };
+
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    };
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = msg;
+      pendingConfirmFn = onConfirm;
+      openModal("confirmModal");
+    }
+
+    document.getElementById("confirmActionBtn").addEventListener("click", () => {
+      closeModal("confirmModal");
+      if (typeof pendingConfirmFn === "function") {
+        pendingConfirmFn();
+        pendingConfirmFn = null;
+      }
+    });
+
+    window.copyText = function(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(msg || "已複製！");
+      } catch (e) {
+        showToast("未能自動複製");
+      }
+      document.body.removeChild(ta);
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-2");
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Boot App
+    switchTab("itinerary");
+    initPersistence();
+  </script>
+</body>
+</html>
